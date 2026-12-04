@@ -13,9 +13,9 @@ rejects automatically; every proposed rejection is referred to a human.
 guardrails, the offline demonstration, the final evaluation (5 seeds, bootstrap
 intervals, fairness, protected-attribute ablation, counterfactual realism), the report
 draft (`report/SCSC471_Project8_Report.docx`) and the presentation material in `docs/`.
-Still to be supplied by the group: member names, the GitHub URL, the brief's exact
-wording of the eight specific objectives, and the Appendix B contribution statements
-(each is marked with a Word comment in the report).
+Repository: https://github.com/macben-gh/credit-assistant. Still to be supplied by the
+group: member names, the brief's exact wording of the eight specific objectives, and the
+Appendix B contribution statements (each is marked with a Word comment in the report).
 
 ## Setup
 

@@ -48,6 +48,16 @@ def run_pytest() -> dict:
     return out
 
 
+def repo_url() -> str | None:
+    """The repository's GitHub address, read from the git remote 'origin' (None if there is none)."""
+    p = subprocess.run(["git", "remote", "get-url", "origin"], cwd=L.ROOT, capture_output=True, text=True)
+    url = p.stdout.strip()
+    if p.returncode or not url:
+        return None
+    url = re.sub(r"^git@github\.com:", "https://github.com/", url)
+    return re.sub(r"\.git$", "", url)
+
+
 def pm(mean, sd, d=3):
     return f"{num(mean, d)} ({num(sd, d)})"
 
@@ -602,9 +612,11 @@ def build(R, T, pages: dict, path: Path):
     # ================================================================== Appendices
     page_break(doc)
     heading(doc, "Appendix A: Code Repository and Structure", 1, H)
-    p = para(doc, "Repository: [GitHub URL to be added]. The full study is regenerated with python run_all.py and "
-                  "this report with python report/build_report.py.", indent=False)
-    comment(doc, p.runs[:1], "Placeholder: add the GitHub repository URL once the remote has been created.")
+    url = repo_url()
+    p = para(doc, f"Repository: {url or '[GitHub URL to be added]'}. The full study is regenerated with python "
+                  "run_all.py and this report with python report/build_report.py.", indent=False)
+    if not url:
+        comment(doc, p.runs[:1], "Placeholder: add the GitHub repository URL once the remote has been created.")
     struct = [
         ["config.py", "Seed, paths, cost matrix, split ratios, search budgets"],
         ["run_all.py", "Runs the whole study and writes results/, figures/, models/, logs/"],
