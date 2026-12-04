@@ -170,6 +170,8 @@ def counterfactual_search(record: dict, scorer, threshold: float, algorithm: str
     t0 = time.perf_counter()
     record = {k: (v.item() if hasattr(v, "item") else v) for k, v in record.items()}
     attrs = tuple(dict.fromkeys(a.attribute for a in actions))
+    forbidden = set(attrs) & (set(config.PROTECTED_ATTRIBUTES) | set(IMMUTABLE))
+    assert not forbidden, f"guardrail: actions may not change protected or immutable attributes {sorted(forbidden)}"
     frozen = {a: record[a] for a in record if a not in attrs}
     by_attr = {a: i for i, a in enumerate(attrs)}
     z_star = math.log(threshold / (1.0 - threshold))

@@ -60,6 +60,14 @@ class Pipeline:
         self.train_max_ = xn.max(axis=0)
         # one-hot categories: those observed in training
         self.categories_ = {c: sorted(pd.unique(train[c]).tolist()) for c in self.categorical}
+        # discretisation: training-quantile bin edges (duplicates removed for tied integers)
+        q = np.linspace(0.0, 1.0, self.n_bins + 1)[1:-1]
+        self.bin_edges_ = {c: np.unique(np.quantile(xn[:, j], q)) for j, c in enumerate(self.numerical)}
+        self.n_train_ = len(train)
+        return self._build()
+
+    def _build(self) -> "Pipeline":
+        """Derive lookup tables from the learned state (shared by fit and from_state)."""
         k_max = max((len(v) for v in self.categories_.values()), default=0)
         self._cat_table = _padded(list(self.categories_.values()), k_max)
         self._cat_valid = self._cat_table != ""
@@ -67,18 +75,32 @@ class Pipeline:
                                                       for k in self.categories_[c]]
         self.feature_index_ = {a: np.array([i for i, n in enumerate(self.feature_names_)
                                             if n == a or n.startswith(a + "=")]) for a in self.attributes}
-        # discretisation: training-quantile bin edges (duplicates removed for tied integers)
-        q = np.linspace(0.0, 1.0, self.n_bins + 1)[1:-1]
-        self.bin_edges_ = {c: np.unique(np.quantile(xn[:, j], q)) for j, c in enumerate(self.numerical)}
         cb = [list(CODEBOOK[c]) for c in self.categorical]
         self.n_levels_ = np.array([len(self.bin_edges_[c]) + 1 for c in self.numerical]
                                   + [len(v) for v in cb], dtype=np.int64)
         self.sentinel_ = int(self.n_levels_.max())      # index for out-of-code-book values
         self._cb_table = _padded(cb, max((len(v) for v in cb), default=0))
         self._cb_valid = self._cb_table != ""
-        self.n_train_ = len(train)
         self.fitted = True
         return self
+
+    # ------------------------------------------------------------------ persistence (JSON-safe)
+    def get_state(self) -> dict:
+        self._check()
+        return {"exclude": list(self.exclude), "n_bins": self.n_bins, "n_train": self.n_train_,
+                "mean": self.mean_.tolist(), "scale": self.scale_.tolist(),
+                "train_min": self.train_min_.tolist(), "train_max": self.train_max_.tolist(),
+                "categories": self.categories_, "bin_edges": {k: v.tolist() for k, v in self.bin_edges_.items()}}
+
+    @classmethod
+    def from_state(cls, st: dict) -> "Pipeline":
+        p = cls(exclude=tuple(st["exclude"]), n_bins=st["n_bins"])
+        p.mean_, p.scale_ = np.asarray(st["mean"]), np.asarray(st["scale"])
+        p.train_min_, p.train_max_ = np.asarray(st["train_min"]), np.asarray(st["train_max"])
+        p.categories_ = {k: list(v) for k, v in st["categories"].items()}
+        p.bin_edges_ = {k: np.asarray(v, dtype=np.float64) for k, v in st["bin_edges"].items()}
+        p.n_train_ = st["n_train"]
+        return p._build()
 
     def _check(self):
         if not self.fitted:
