@@ -1,0 +1,64 @@
+attribute,column,description,kind,code,label
+1,checking_status,Status of existing checking account,categorical,A11,< 0 DM
+1,checking_status,Status of existing checking account,categorical,A12,0 to < 200 DM
+1,checking_status,Status of existing checking account,categorical,A13,>= 200 DM or salary assignment for at least 1 year
+1,checking_status,Status of existing checking account,categorical,A14,no checking account
+2,duration,Duration in months,numerical,,integer
+3,credit_history,Credit history,categorical,A30,no credits taken / all credits paid back duly
+3,credit_history,Credit history,categorical,A31,all credits at this bank paid back duly
+3,credit_history,Credit history,categorical,A32,existing credits paid back duly till now
+3,credit_history,Credit history,categorical,A33,delay in paying off in the past
+3,credit_history,Credit history,categorical,A34,critical account / other credits existing (not at this bank)
+4,purpose,Purpose,categorical,A40,car (new)
+4,purpose,Purpose,categorical,A41,car (used)
+4,purpose,Purpose,categorical,A42,furniture/equipment
+4,purpose,Purpose,categorical,A43,radio/television
+4,purpose,Purpose,categorical,A44,domestic appliances
+4,purpose,Purpose,categorical,A45,repairs
+4,purpose,Purpose,categorical,A46,education
+4,purpose,Purpose,categorical,A47,vacation (does not occur)
+4,purpose,Purpose,categorical,A48,retraining
+4,purpose,Purpose,categorical,A49,business
+4,purpose,Purpose,categorical,A410,others
+5,credit_amount,Credit amount (DM),numerical,,integer
+6,savings,Savings account/bonds,categorical,A61,< 100 DM
+6,savings,Savings account/bonds,categorical,A62,100 to < 500 DM
+6,savings,Savings account/bonds,categorical,A63,500 to < 1000 DM
+6,savings,Savings account/bonds,categorical,A64,>= 1000 DM
+6,savings,Savings account/bonds,categorical,A65,unknown / no savings account
+7,employment,Present employment since,categorical,A71,unemployed
+7,employment,Present employment since,categorical,A72,< 1 year
+7,employment,Present employment since,categorical,A73,1 to < 4 years
+7,employment,Present employment since,categorical,A74,4 to < 7 years
+7,employment,Present employment since,categorical,A75,>= 7 years
+8,installment_rate,Installment rate in percentage of disposable income,numerical,,integer
+9,personal_status_sex,Personal status and sex,categorical,A91,male: divorced/separated
+9,personal_status_sex,Personal status and sex,categorical,A92,female: divorced/separated/married
+9,personal_status_sex,Personal status and sex,categorical,A93,male: single
+9,personal_status_sex,Personal status and sex,categorical,A94,male: married/widowed
+9,personal_status_sex,Personal status and sex,categorical,A95,female: single (does not occur)
+10,other_debtors,Other debtors / guarantors,categorical,A101,none
+10,other_debtors,Other debtors / guarantors,categorical,A102,co-applicant
+10,other_debtors,Other debtors / guarantors,categorical,A103,guarantor
+11,residence_since,Present residence since (years),numerical,,integer
+12,property,Property,categorical,A121,real estate
+12,property,Property,categorical,A122,building society savings agreement / life insurance
+12,property,Property,categorical,A123,car or other (not savings)
+12,property,Property,categorical,A124,unknown / no property
+13,age,Age in years,numerical,,integer
+14,other_installment_plans,Other installment plans,categorical,A141,bank
+14,other_installment_plans,Other installment plans,categorical,A142,stores
+14,other_installment_plans,Other installment plans,categorical,A143,none
+15,housing,Housing,categorical,A151,rent
+15,housing,Housing,categorical,A152,own
+15,housing,Housing,categorical,A153,for free
+16,existing_credits,Number of existing credits at this bank,numerical,,integer
+17,job,Job,categorical,A171,"unemployed / unskilled, non-resident"
+17,job,Job,categorical,A172,"unskilled, resident"
+17,job,Job,categorical,A173,skilled employee / official
+17,job,Job,categorical,A174,management / self-employed / highly qualified / officer
+18,num_dependents,Number of people liable to provide maintenance for,numerical,,integer
+19,telephone,Telephone,categorical,A191,none
+19,telephone,Telephone,categorical,A192,"yes, registered under the customer's name"
+20,foreign_worker,Foreign worker,categorical,A201,yes
+20,foreign_worker,Foreign worker,categorical,A202,no

@@ -1,0 +1,146 @@
+# A Transparent Credit-Screening Assistant
+
+SCSC 471 Integrated Group Mini-Project, Project 8.
+
+An explainable credit-screening agent that combines group-designed lending-policy
+rules with learned risk models (Naive Bayes, logistic regression, perceptron,
+MLP, all written from first principles in NumPy) and uses search (uniform-cost
+search and A*) to generate counterfactual explanations: the smallest realistic set
+of attribute changes that would reverse a proposed rejection. The agent never
+rejects automatically; every proposed rejection is referred to a human.
+
+**Status:** Phase 1 complete (data, code-book, splits, DIKW, PEAS, task environment,
+loop-versus-vector timing). Later phases add the remaining components.
+
+## Setup
+
+Requires Python 3.15.2 (the version used by the group). From the repository root:
+
+```bash
+python3.15 -m venv .venv
+```
+
+```bash
+.venv/bin/pip install -r requirements.txt
+```
+
+All package versions are pinned in `requirements.txt`.
+
+## How to run
+
+Regenerate every result, table and figure from scratch:
+
+```bash
+.venv/bin/python run_all.py
+```
+
+Run the test suite:
+
+```bash
+.venv/bin/python -m pytest
+```
+
+The raw data are committed in `data/raw/` and verified by SHA-256 on every load,
+so both commands work offline. If `data/raw/german.data` is missing, `run_all.py`
+downloads it once from UCI.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `config.py` | Seed, paths, data source and hashes, cost matrix, split ratios, search budgets |
+| `run_all.py` | End-to-end study; writes everything in `results/` and `figures/` |
+| `src/credit_assistant/data.py` | Download, hash check, loading, code-book, validation, derived attributes, splits, DIKW table |
+| `src/credit_assistant/pipeline.py` | Leak-free one-hot encoding and standardisation (fit on training rows only) |
+| `src/credit_assistant/timing.py` | Week 1 loop-versus-vector comparisons |
+| `src/credit_assistant/design.py` | Week 2 PEAS specification and task-environment table |
+| `src/credit_assistant/metrics.py` | Confusion matrix, expected cost, cost-minimising threshold (more added later) |
+| `tests/` | pytest unit tests and hand-checked cases |
+| `data/raw/` | `german.data`, `german.doc`, `SHA256SUMS` |
+| `data/processed/splits.json` | Row indices of train/validation/test for seeds 42 to 46 |
+| `results/` | CSV and JSON outputs read by the report |
+| `figures/`, `models/`, `logs/` | Figures (300 dpi PNG), saved weights, agent audit log (later phases) |
+
+## Data, licence and citation
+
+- Hofmann, H. (1994). *Statlog (German Credit Data)* [Dataset]. UCI Machine Learning
+  Repository. https://doi.org/10.24432/C5NC77 (UCI dataset id 144).
+- Licence: Creative Commons Attribution 4.0 International (CC BY 4.0), confirmed on
+  the UCI dataset page on 2026-12-04.
+- File used: the symbolic `german.data` (not `german.data-numeric`).
+  SHA-256 `b21f3d81db8071257d5ff1deaeba1fd4303b62712e6fcc9715c7a86202cb5871`.
+- 1,000 applicants, 20 attributes (7 numerical, 13 categorical), no missing values,
+  700 good and 300 bad.
+- No applicant data are collected; only this public dataset is used.
+
+## Seed and reproducibility
+
+- One global seed, `SEED = 42`, in `config.py`. Every random operation receives a
+  seed explicitly and builds its generator with `np.random.default_rng(seed)`; no
+  global random state is used.
+- The repeated-seed comparison uses `SEEDS = (42, 43, 44, 45, 46)`.
+
+## Cost matrix
+
+Rows are the actual class and columns the predicted class; "positive" means bad (y = 1).
+
+| | Predicted good | Predicted bad |
+|---|---|---|
+| **Actual good** | 0 | 1 (false positive) |
+| **Actual bad** | 5 (false negative) | 0 |
+
+Expected cost per applicant = (5 x FN + 1 x FP) / n. With calibrated probabilities,
+approving costs 5p in expectation and rejecting costs (1 - p), so the cost-minimising
+rule is to propose rejection when P(bad) > 1/6.
+
+## Division of work
+
+Every commit is labelled by component (for example `week1: ...`, `week5: ...`).
+Member A and Member B contributions will be recorded here and in the report's
+Appendix B.
+
+## Design decisions
+
+1. **Python version.** Python 3.15.2 at the group's request. Package versions were
+   pinned to releases that publish Python 3.15 wheels.
+2. **Data download.** Fetched once as the UCI zip archive over HTTPS with the standard
+   library, instead of `ucimlrepo`, to avoid a dependency and to keep the exact
+   symbolic file. `german.doc` is stored alongside it as the source of the code-book.
+   Both hashes are recorded in `config.py` and `data/raw/SHA256SUMS`; loading fails if
+   the hash differs.
+3. **Target encoding.** `y = 1` for bad (file value 2) and `y = 0` for good (file value 1).
+4. **Derived sensitive attributes.** `sex` is derived from Attribute 9 (A92 and A95
+   female, A91, A93 and A94 male). `age_group` is "under 25" versus "25 and over". The
+   justification (and any source cited for it, verified first) is given in the report. Foreign-worker status (Attribute 20) is
+   treated as sensitive. All three stay in the data for fairness evaluation even when
+   excluded as model inputs.
+5. **Splitting.** Stratified 60/20/20 split with scikit-learn's `train_test_split`
+   (allowed for splitting) in two stages: 60% train, then the remaining 40% halved
+   into validation and test. `train_test_split` takes an integer `random_state`, so the
+   configured seed is passed to it directly. Splits for seeds 42 to 46 are saved in
+   `data/processed/splits.json`. Each seed has its own test set, used once, at the end.
+   Seed 42 is the canonical split for the saved models, the agent and the demonstration.
+6. **Preprocessing.** One-hot encoding over the categories seen in training rows, and
+   standardisation with the training mean and population standard deviation (ddof = 0).
+   A category not seen in training encodes as an all-zero block; the agent's input
+   validation (Week 2 guardrail) decides separately whether to abstain. The 7
+   numerical attributes (including the 1 to 4 installment-rate category and residence
+   length) are treated as numerical, as in the UCI documentation. An `exclude`
+   option removes protected attributes from the inputs for the ablation.
+7. **Week 1 timing.** Two real steps were timed, each with pure Python loops and with
+   vectorised NumPy, after an `np.allclose` check: (a) encoding all 1,000 records with
+   the training-fitted pipeline; (b) the L2-regularised logistic-regression gradient
+   over the 600 training rows. Both are reported because they show different things:
+   the encoding step is dominated by string handling and gains little, while the
+   numerical gradient gains far more. `timeit.repeat` with 7 repeats; reported as mean
+   and sample standard deviation of milliseconds per call.
+8. **Loops.** Besides epochs, search expansion and the deliberate Week 1 loop versions,
+   Python loops are used only for orchestration: iterating over seeds, over the
+   hyperparameter grid and over rules during forward chaining. The bootstrap and the
+   threshold sweep are vectorised.
+9. **Tooling outside the library list.** pytest (tests) and python-docx (report
+   generation) are used; neither performs any modelling.
+10. **DIKW example.** Row 0 of the file (the record quoted in the brief) is traced
+    through all four levels. The Knowledge and Wisdom cells are filled by the agent
+    once the rules and models exist; until then they say "Pending" rather than
+    showing invented values.

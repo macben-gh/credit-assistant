@@ -1,0 +1,5 @@
+element,specification
+Performance,"Expected misclassification cost per applicant (5 for approving a bad applicant, 1 for rejecting a good one); accuracy; recall on bad applicants; group-level gaps in false-positive and false-negative rates by age group and sex; counterfactual validity (success within budget) and cost; share of decisions referred to a human."
+Environment,A stream of loan applications (German Credit schema); the group-designed lending policy; the human credit officer who receives every proposed rejection.
+Actuators,"Decision output (APPROVE, or REFER-TO-HUMAN carrying a proposed rejection); plain-language explanation with fired rules, risk score and counterfactual; JSON-lines audit-log entry."
+Sensors,The application record (20 attributes) and its schema validation against the code-book and the training ranges.

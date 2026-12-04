@@ -1,0 +1,42 @@
+{
+  "source": "UCI Machine Learning Repository, dataset id 144",
+  "doi": "https://doi.org/10.24432/C5NC77",
+  "licence": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "licence_checked_on": "2026-12-04",
+  "sha256_german_data": "b21f3d81db8071257d5ff1deaeba1fd4303b62712e6fcc9715c7a86202cb5871",
+  "n_rows": 1000,
+  "n_attributes": 20,
+  "n_numerical": 7,
+  "n_categorical": 13,
+  "missing_values": 0,
+  "class_counts": {
+    "good (y=0)": 700,
+    "bad (y=1)": 300
+  },
+  "personal_status_counts": {
+    "A91": 50,
+    "A92": 310,
+    "A93": 548,
+    "A94": 92
+  },
+  "sex_counts": {
+    "male": 690,
+    "female": 310
+  },
+  "age_group_counts": {
+    "25_plus": 851,
+    "under_25": 149
+  },
+  "foreign_worker_counts": {
+    "A201": 963,
+    "A202": 37
+  },
+  "bad_rate_by_sex": {
+    "female": 0.3516,
+    "male": 0.2768
+  },
+  "bad_rate_by_age_group": {
+    "25_plus": 0.2808,
+    "under_25": 0.4094
+  }
+}

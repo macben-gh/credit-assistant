@@ -1,0 +1,8 @@
+property,classification,justification
+Observable,Partially observable,"The record omits much that drives repayment (income, other debts, future shocks), so the true risk state is hidden."
+Deterministic,Stochastic,The same profile can end in repayment or default; outcomes are uncertain given what the agent sees.
+Episodic,Episodic,Each application is screened independently; one decision does not change the next applicant's record.
+Static,Static,The application does not change while the agent deliberates (policy or population drift is out of scope).
+Discrete,Discrete,"A finite action set (APPROVE / REFER) and, for the search, discrete attribute steps; amount and duration are integers."
+Agents,Single-agent,"Only the screening agent acts; the human reviewer is part of the environment, and applicants do not act strategically here."
+Known,Known,"The agent's designers know the rules of its world: the cost matrix, the policy and the effect of each action are specified."
