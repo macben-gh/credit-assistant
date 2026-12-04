@@ -65,7 +65,10 @@ def demo_script(F) -> str:
     au, ad, su, gw = F["au"], F["ad"], F["su"], F["gc"]["mlp"]["W1"]
     return f"""# Demonstration script (10 minutes)
 
-Project 8: A Transparent Credit-Screening Assistant. Every number below is read from `results/`
+Project 8: A Transparent Credit-Screening Assistant.
+Member A: {config.MEMBER_A}. Member B: {config.MEMBER_B}.
+
+Every number below is read from `results/`
 (regenerate with `python run_all.py`, then `python report/build_docs.py`). Live numbers on screen
 come from the saved model; `docs/demo_dry_run.txt` shows the expected output for rehearsal.
 

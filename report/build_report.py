@@ -98,9 +98,9 @@ def build(R, T, pages: dict, path: Path):
     para(doc, "<b>A Transparent Credit-Screening Assistant: Integrating Lending-Policy Rules, Learned "
               "Risk Models and Search-Based Counterfactual Explanations</b>", indent=False, align=C)
     para(doc, "", indent=False)
-    p = para(doc, "[Member A full name and student ID]", indent=False, align=C)
-    comment(doc, p.runs, "Placeholder: insert both members' names and student IDs.")
-    para(doc, "[Member B full name and student ID]", indent=False, align=C)
+    p = para(doc, f"{config.MEMBER_A} ([student ID])", indent=False, align=C)
+    comment(doc, p.runs, "Placeholder: insert both members' student IDs.")
+    para(doc, f"{config.MEMBER_B} ([student ID])", indent=False, align=C)
     para(doc, "[Department], [University]", indent=False, align=C)
     para(doc, "SCSC 471: Integrated Group Mini-Project, Project 8", indent=False, align=C)
     p = para(doc, "[Supervisor name]", indent=False, align=C)
@@ -642,13 +642,59 @@ def build(R, T, pages: dict, path: Path):
               align=["left", "left"], size=10)
 
     heading(doc, "Appendix B: Individual Contribution Statements", 1, H)
-    p = para(doc, "[To be completed by each member using the brief's Appendix B template.]", indent=False)
-    comment(doc, p.runs, "Placeholder: paste the brief's Appendix B template here and complete it for each member. "
-            "The commit history is labelled by component (setup, week1 to week7, integration, evaluation, run_all, "
-            "report, docs) to support the statements.")
-    for who in ("Member A", "Member B"):
-        para(doc, f"<b>{who}: [name]</b>", indent=False)
-        para(doc, "Components led: [ ]. Components supported: [ ]. Commits: [ ]. Signature and date: [ ].", indent=False)
+    p = para(doc, "The group divided the work by component, and each member led the components listed below and "
+                  "reviewed the other member's. Both members studied every component so that either could explain "
+                  "it (docs/teachback). The repository history is labelled by component (setup, week1 to week7, "
+                  "integration, evaluation, run_all, report, docs).", indent=False)
+    comment(doc, p.runs[:1], "Draft for the group to check: the division below follows the demonstration roles. "
+            "Edit each statement so that it records what each member actually did, map it onto the brief's "
+            "Appendix B template if that uses different headings, and add student IDs, signatures and dates.")
+    statements = {
+        ("Member A", config.MEMBER_A): [
+            ["Role", "Agent, knowledge representation and search lead"],
+            ["Components led", "Week 1: data loading, SHA-256 check, code-book, DIKW mapping and loop-versus-vector "
+                               "timing (data.py, timing.py). Week 2: PEAS, task-environment table, perceive, reason, "
+                               "act loop and guardrails G1 to G4 (design.py, agent.py). Week 3: counterfactual state "
+                               "space, cost table, uniform-cost search and A* (search.py). Week 4: rule base and "
+                               "forward chaining (rules.py). Offline demonstration (demo.py)."],
+            ["Components supported", "Leak-free pipeline design; counterfactual realism checks; review of the "
+                                     "learned-model code."],
+            ["Verification", "Guardrail unit tests; hand-traced search cases; forward-chaining tests; UCS versus "
+                             "A* comparison on every proposed rejection."],
+            ["Report and presentation", "Sections 1 to 3; Appendices A, C and D. Demonstration 0:00 to 4:00 and the "
+                                        "limitations part of 8:00 to 10:00."],
+            ["Student ID, signature and date", "[ ]"],
+        ],
+        ("Member B", config.MEMBER_B): [
+            ["Role", "Learning, model selection and evaluation lead"],
+            ["Components led", "Week 4: leak-free pipeline and categorical Naive Bayes (pipeline.py, "
+                               "naive_bayes.py). Week 5: logistic regression and cost-minimising thresholds "
+                               "(logistic.py, metrics.py). Week 6: perceptron and linear-programming separability "
+                               "test (perceptron.py). Week 7: MLP, backpropagation and gradient check (mlp.py, "
+                               "gradcheck.py). Model selection and the final evaluation: five seeds, bootstrap "
+                               "intervals, fairness, ablation and counterfactual realism (experiments.py, "
+                               "evaluation.py, final_evaluation.py)."],
+            ["Components supported", "Agent integration (risk-scorer interface and saved models); the A* heuristic "
+                                     "bound; review of the rules and search code."],
+            ["Verification", "Reference comparisons with scikit-learn; gradient checks; leakage tests; "
+                             "monotone-loss and separability tests."],
+            ["Report and presentation", "Sections 4 to 6; Appendices E and F. Demonstration 4:00 to 8:00 and the "
+                                        "safeguards part of 8:00 to 10:00."],
+            ["Student ID, signature and date", "[ ]"],
+        ],
+    }
+    for k, ((who, name), rows) in enumerate(statements.items(), 1):
+        apa_table(doc, f"Table B{k}", f"Contribution Statement, {who}: {name.title()}", ["Item", "Statement"],
+                  rows, [4.2, 11.8], align=["left", "left"], size=10)
+    para(doc, "<b>Joint work.</b> Both members agreed the cost matrix, the age and sex groupings, the policy rules "
+              "and the counterfactual cost table; built run_all.py; recorded the design decisions in README.md; and "
+              "prepared the Q&A sheet and teach-back notes.", indent=False)
+    p = para(doc, "<b>Use of AI assistance.</b> Code, tests and drafts of this report were produced with the help of "
+                  "an AI assistant (Claude, Anthropic) working to the group's specification. The group reviewed, ran "
+                  "and checked all of it, and both members take responsibility for the submitted work.", indent=False)
+    comment(doc, p.runs[:1], "Check your course's rules on declaring AI assistance and adjust this wording if they "
+            "prescribe a form. The repository's commits are authored as Claude, so a declaration is needed for the "
+            "history to match the statements.")
 
     heading(doc, "Appendix C: Policy Rules", 1, H)
     para(doc, "The rules are group-designed and illustrative; they are not real bank policy. Base facts are "

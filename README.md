@@ -149,8 +149,14 @@ rule is to propose rejection when P(bad) > 1/6.
 ## Division of work
 
 Every commit is labelled by component (for example `week1: ...`, `week5: ...`).
-Member A and Member B contributions will be recorded here and in the report's
-Appendix B.
+Member A: ONWUEKWE STEPHEN CHIMANKPA (agent, knowledge representation and search): Weeks 1
+to 3, the rule base of Week 4, the demonstration; report Sections 1 to 3.
+
+Member B: OKOH CHARLES CHIBUIKE (learning, model selection and evaluation): the pipeline and
+Naive Bayes of Week 4, Weeks 5 to 7, the final evaluation; report Sections 4 to 6.
+
+Full statements are in the report's Appendix B (draft, to be confirmed by both members).
+Names are set once in `config.py` (`MEMBER_A`, `MEMBER_B`).
 
 ## Design decisions
 

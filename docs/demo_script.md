@@ -1,6 +1,9 @@
 # Demonstration script (10 minutes)
 
-Project 8: A Transparent Credit-Screening Assistant. Every number below is read from `results/`
+Project 8: A Transparent Credit-Screening Assistant.
+Member A: ONWUEKWE STEPHEN CHIMANKPA. Member B: OKOH CHARLES CHIBUIKE.
+
+Every number below is read from `results/`
 (regenerate with `python run_all.py`, then `python report/build_docs.py`). Live numbers on screen
 come from the saved model; `docs/demo_dry_run.txt` shows the expected output for rehearsal.
 

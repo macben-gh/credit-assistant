@@ -55,3 +55,7 @@ TIMING_REPEATS = 7
 # ---------------------------------------------------------------- search budgets (Week 3)
 SEARCH_COST_CAP = 15
 SEARCH_NODE_CAP = 20_000
+
+# ---------------------------------------------------------------- group (report title page, Appendix B, demo script)
+MEMBER_A = "ONWUEKWE STEPHEN CHIMANKPA"
+MEMBER_B = "OKOH CHARLES CHIBUIKE"
