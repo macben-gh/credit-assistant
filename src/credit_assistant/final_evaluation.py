@@ -328,7 +328,7 @@ def figures(agg, fairness, outs) -> None:
     ax.set_xticks(np.arange(len(order)), [FAMILY_NAMES[m].replace(" (", "\n(") for m in order], fontsize=8)
     ax.set(ylabel="Test expected cost per applicant", title="Test expected cost across seeds 42 to 46 (mean +/- SD)")
     ax.legend(loc="upper left", fontsize=8, ncol=2)
-    plots.save(fig, "fig_model_comparison_5seeds.png")
+    plots.save(fig, "fig6_model_comparison_5seeds.png")
 
     fam = "agent"
     fig, axes = plots.plt.subplots(1, 2, figsize=(6.6, 3.2), constrained_layout=True, sharey=True)
@@ -348,7 +348,7 @@ def figures(agg, fairness, outs) -> None:
     axes[0].set_ylabel("Rate (test set, seed 42; 95% bootstrap CI)")
     axes[1].legend(loc="upper right", fontsize=8)
     fig.suptitle("Agent error rates by group", fontsize=10)
-    plots.save(fig, "fig_fairness_agent.png")
+    plots.save(fig, "fig7_fairness_agent.png")
 
     out = outs["all_attributes"]
     f = out[out.cf_found == True]  # noqa: E712
@@ -360,7 +360,7 @@ def figures(agg, fairness, outs) -> None:
            title=f"Cheapest counterfactual cost (test set; found for {len(f)} of "
                  f"{int((out.proposed_outcome == 'reject').sum())} proposed rejections)")
     ax.set_xticks(range(1, config.SEARCH_COST_CAP + 1))
-    plots.save(fig, "fig_counterfactual_costs.png")
+    plots.save(fig, "fig8_counterfactual_costs.png")
 
 
 def run(df, sel42) -> None:

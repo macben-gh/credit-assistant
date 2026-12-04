@@ -253,7 +253,7 @@ def stage_models(df) -> dict:
     ax.plot(np.arange(len(h)), h, color=plots.SERIES[0])
     ax.set(xlabel="Epoch (0 = initial weights)", ylabel="Training loss (BCE + L2)",
            title=f"Logistic regression training loss (lambda = {m.lam:g}, learning rate {m.lr_:.3f})")
-    plots.save(fig, "fig_lr_training_loss.png")
+    plots.save(fig, "fig2_lr_training_loss.png")
 
     # ---- threshold versus validation expected cost for the probabilistic models
     fig, ax = plots.new()
@@ -270,7 +270,7 @@ def stage_models(df) -> dict:
     ax.set(xlabel="Decision threshold on P(bad)", ylabel="Validation expected cost per applicant",
            title="Expected cost versus threshold (validation set, seed 42)")
     ax.legend(loc="lower right", fontsize=8)
-    plots.save(fig, "fig_threshold_cost_val.png")
+    plots.save(fig, "fig3_threshold_cost_val.png")
 
     # ---- perceptron: errors per epoch and separability evidence
     pipe = best["perceptron"]["scorer"].pipeline
@@ -297,7 +297,7 @@ def stage_models(df) -> dict:
     ax.set_ylim(0, None)
     ax.set(xlabel="Epoch", ylabel=f"Training rows misclassified (of {len(tr)})",
            title="Perceptron training errors per epoch (no zero-error epoch in 1,000)")
-    plots.save(fig, "fig_perceptron_errors.png")
+    plots.save(fig, "fig4_perceptron_errors.png")
 
     # ---- MLP: training and validation loss of the selected configuration
     mm = best["mlp"]["scorer"].model
@@ -311,7 +311,7 @@ def stage_models(df) -> dict:
     ax.set(xlabel="Epoch", ylabel="Loss",
            title=f"MLP loss ({mm.n_hidden} hidden units, lambda = {mm.lam:g})")
     ax.legend(loc="upper right")
-    plots.save(fig, "fig_mlp_loss.png")
+    plots.save(fig, "fig5_mlp_loss.png")
     return out
 
 
@@ -322,6 +322,7 @@ def main() -> None:
     stage_splits(df)
     stage_week1(df)
     stage_week2()
+    plots.architecture()
     stage_rules(df)
     nb_choice = stage_naive_bayes(df)
     stage_search(df, nb_choice["all_attributes"])

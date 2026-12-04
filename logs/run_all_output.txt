@@ -1,10 +1,10 @@
                           step    implementation  n_records output_shape  repeats  calls_per_repeat  mean_ms_per_call  sd_ms_per_call
-encode (standardise + one-hot) pure Python loops       1000   (1000, 61)        7                 5          5.159517        0.077619
-encode (standardise + one-hot)  vectorised NumPy       1000   (1000, 61)        7                50          2.032668        0.014162
-  logistic-regression gradient pure Python loops        600        (62,)        7                 5          2.498025        0.042771
-  logistic-regression gradient  vectorised NumPy        600        (62,)        7               500          0.022940        0.000304
-encode: allclose=True  speed-up=2.5x
-gradient: allclose=True  speed-up=108.9x
+encode (standardise + one-hot) pure Python loops       1000   (1000, 61)        7                 5          7.255096        1.560997
+encode (standardise + one-hot)  vectorised NumPy       1000   (1000, 61)        7                50          2.285991        0.173778
+  logistic-regression gradient pure Python loops        600        (62,)        7                 5          2.615241        0.071143
+  logistic-regression gradient  vectorised NumPy        600        (62,)        7               500          0.026046        0.002056
+encode: allclose=True  speed-up=3.2x
+gradient: allclose=True  speed-up=100.4x
 {
   "scorer": "Naive Bayes (n_bins=8), threshold 0.14",
   "split": "validation (seed 42)",
@@ -25,8 +25,8 @@ gradient: allclose=True  speed-up=108.9x
     "astar": 29.0
   },
   "runtime_ms_mean": {
-    "ucs": 32.06234531404984,
-    "astar": 31.122076752061474
+    "ucs": 37.84407405785053,
+    "astar": 35.06964891736166
   },
   "cost_cap": 15,
   "node_cap": 20000
