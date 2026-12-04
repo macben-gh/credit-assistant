@@ -58,3 +58,32 @@ def test_exclude_protected_inputs(setup):
 def test_transform_before_fit_raises():
     with pytest.raises(RuntimeError):
         Pipeline().transform(data.load_dataset())
+
+
+def test_bin_edges_and_ranges_from_training_only(setup):
+    df, s, p = setup
+    tr = df.iloc[s["train"]]
+    q = np.linspace(0, 1, p.n_bins + 1)[1:-1]
+    for c in p.numerical:
+        assert np.array_equal(p.bin_edges_[c], np.unique(np.quantile(tr[c].to_numpy(float), q)))
+    assert np.array_equal(p.train_max_, tr[data.NUMERICAL].max().to_numpy())
+
+
+def test_fit_ignores_rows_outside_training(setup):
+    df, s, p = setup
+    tampered = df.copy()
+    rest = np.concatenate([s["val"], s["test"]])
+    tampered.loc[tampered.index[rest], "credit_amount"] = 10**6
+    tampered.loc[tampered.index[rest], "purpose"] = "A47"
+    q = Pipeline().fit(tampered.iloc[s["train"]])
+    assert np.allclose(q.mean_, p.mean_) and q.categories_ == p.categories_
+
+
+def test_discretise_codes(setup):
+    df, _, p = setup
+    d = p.discretise(df)
+    assert d.shape == (len(df), 20)
+    assert np.all(d < p.n_levels_[None, :])                       # every value known
+    row = df.iloc[[0]].copy(); row["savings"] = "A99"
+    j = p.attributes.index("savings")
+    assert p.discretise(row)[0, j] == p.sentinel_

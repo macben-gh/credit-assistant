@@ -1,28 +1,53 @@
-"""Leak-free preprocessing: one-hot encoding and standardisation (Weeks 1 and 4).
+"""Leak-free preprocessing (Weeks 1 and 4).
 
-Pipeline.fit sees training rows only. It learns, per categorical attribute, the
-categories observed in training (sorted) and, per numerical attribute, the
-training mean and population standard deviation. transform applies those fitted
-values to any rows. A category not seen in training (or not in the code-book)
-encodes as an all-zero block, so it can never raise or shift other columns; the
-agent's own input validation decides separately whether to abstain.
+Pipeline.fit sees training rows only. It learns:
+- per categorical attribute, the categories observed in training (sorted), for one-hot encoding;
+- per numerical attribute, the training mean and population standard deviation, for
+  standardisation, the training minimum and maximum (used by the input-range guardrail),
+  and training-quantile bin edges (used by Naive Bayes).
 
-The same fitted object is used by every model and by the counterfactual search.
+Two representations are produced from the same fitted object:
+- transform / transform_cols: standardised numericals followed by one-hot categoricals
+  (used by logistic regression, the perceptron and the MLP);
+- discretise / discretise_cols: one integer per attribute, the training-quantile bin
+  for numericals and the code-book position for categoricals (used by Naive Bayes).
+
+Unknown values are handled safely: a category not seen in training encodes as an
+all-zero one-hot block, and a code outside the code-book discretises to a sentinel
+index that Naive Bayes treats as uninformative. The agent's input validation decides
+separately whether to abstain.
+
+Records can be passed as a DataFrame or as a dict of column arrays ("cols"); the
+counterfactual search uses the dict form so that every goal check re-runs exactly
+this fitted pipeline on the modified record without DataFrame overhead.
 """
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 
-from credit_assistant.data import CATEGORICAL, NUMERICAL
+from credit_assistant.data import CATEGORICAL, CODEBOOK, NUMERICAL
+
+
+def _padded(table: list[list[str]], width: int) -> np.ndarray:
+    return np.array([v + [""] * (width - len(v)) for v in table], dtype="<U8").reshape(len(table), width)
+
+
+def _match_index(values: np.ndarray, table: np.ndarray, valid: np.ndarray, missing: int) -> np.ndarray:
+    """Position of each value in its row of `table`; `missing` where absent. values (n, F)."""
+    hit = (values[:, :, None] == table[None, :, :]) & valid[None]
+    return np.where(hit.any(axis=2), hit.argmax(axis=2), missing)
 
 
 class Pipeline:
-    def __init__(self, exclude: tuple[str, ...] = ()):
-        """exclude: attributes not used as model inputs (e.g. config.PROTECTED_ATTRIBUTES)."""
+    def __init__(self, exclude: tuple[str, ...] = (), n_bins: int = 5):
+        """exclude: attributes not used as model inputs (e.g. config.PROTECTED_ATTRIBUTES).
+        n_bins: number of training-quantile bins per numerical attribute (Naive Bayes)."""
         self.exclude = tuple(exclude)
+        self.n_bins = int(n_bins)
         self.numerical = [c for c in NUMERICAL if c not in self.exclude]
         self.categorical = [c for c in CATEGORICAL if c not in self.exclude]
+        self.attributes = self.numerical + self.categorical
         self.fitted = False
 
     # ------------------------------------------------------------------ fit
@@ -31,36 +56,71 @@ class Pipeline:
         self.mean_ = xn.mean(axis=0)
         sd = xn.std(axis=0)                       # population SD (ddof = 0)
         self.scale_ = np.where(sd > 0, sd, 1.0)   # guard constant columns
+        self.train_min_ = xn.min(axis=0)
+        self.train_max_ = xn.max(axis=0)
+        # one-hot categories: those observed in training
         self.categories_ = {c: sorted(pd.unique(train[c]).tolist()) for c in self.categorical}
-        k_max = max(len(v) for v in self.categories_.values()) if self.categorical else 0
-        # padded (n_cat, k_max) table of categories; '' marks padding
-        self._cat_table = np.array([v + [""] * (k_max - len(v)) for v in self.categories_.values()],
-                                   dtype="<U8").reshape(len(self.categorical), k_max)
+        k_max = max((len(v) for v in self.categories_.values()), default=0)
+        self._cat_table = _padded(list(self.categories_.values()), k_max)
         self._cat_valid = self._cat_table != ""
         self.feature_names_ = list(self.numerical) + [f"{c}={k}" for c in self.categorical
                                                       for k in self.categories_[c]]
+        # discretisation: training-quantile bin edges (duplicates removed for tied integers)
+        q = np.linspace(0.0, 1.0, self.n_bins + 1)[1:-1]
+        self.bin_edges_ = {c: np.unique(np.quantile(xn[:, j], q)) for j, c in enumerate(self.numerical)}
+        cb = [list(CODEBOOK[c]) for c in self.categorical]
+        self.n_levels_ = np.array([len(self.bin_edges_[c]) + 1 for c in self.numerical]
+                                  + [len(v) for v in cb], dtype=np.int64)
+        self.sentinel_ = int(self.n_levels_.max())      # index for out-of-code-book values
+        self._cb_table = _padded(cb, max((len(v) for v in cb), default=0))
+        self._cb_valid = self._cb_table != ""
         self.n_train_ = len(train)
         self.fitted = True
         return self
 
-    # ------------------------------------------------------------------ transform (vectorised)
-    def transform(self, df: pd.DataFrame) -> np.ndarray:
+    def _check(self):
         if not self.fitted:
             raise RuntimeError("Pipeline must be fitted on training data first")
-        xn = (df[self.numerical].to_numpy(dtype=np.float64) - self.mean_) / self.scale_
-        xc = df[self.categorical].to_numpy().astype("<U8")                 # (n, n_cat)
+
+    def cols(self, df: pd.DataFrame) -> dict[str, np.ndarray]:
+        return {c: df[c].to_numpy() for c in self.attributes}
+
+    # ------------------------------------------------------------------ one-hot + standardised
+    def transform_cols(self, cols: dict[str, np.ndarray]) -> np.ndarray:
+        self._check()
+        xn = np.column_stack([np.asarray(cols[c], dtype=np.float64) for c in self.numerical])
+        xn = (xn - self.mean_) / self.scale_
+        xc = np.column_stack([np.asarray(cols[c]).astype("<U8") for c in self.categorical])
         onehot = (xc[:, :, None] == self._cat_table[None, :, :])           # (n, n_cat, k_max)
         onehot = onehot[:, self._cat_valid].astype(np.float64)            # (n, n_onehot)
         return np.hstack([xn, onehot])
 
+    def transform(self, df: pd.DataFrame) -> np.ndarray:
+        self._check()
+        return self.transform_cols(self.cols(df))
+
     def fit_transform(self, train: pd.DataFrame) -> np.ndarray:
         return self.fit(train).transform(train)
+
+    # ------------------------------------------------------------------ discrete codes (Naive Bayes)
+    def discretise_cols(self, cols: dict[str, np.ndarray]) -> np.ndarray:
+        self._check()
+        n = len(np.asarray(cols[self.attributes[0]]))
+        bins = [np.searchsorted(self.bin_edges_[c], np.asarray(cols[c], dtype=np.float64), side="right")
+                for c in self.numerical]
+        xn = np.column_stack(bins) if bins else np.empty((n, 0), dtype=np.int64)
+        xc = np.column_stack([np.asarray(cols[c]).astype("<U8") for c in self.categorical])
+        ci = _match_index(xc, self._cb_table, self._cb_valid, self.sentinel_)
+        return np.hstack([xn, ci]).astype(np.int64)
+
+    def discretise(self, df: pd.DataFrame) -> np.ndarray:
+        self._check()
+        return self.discretise_cols(self.cols(df))
 
     # ------------------------------------------------------------------ loop version (Week 1 timing only)
     def transform_loop(self, df: pd.DataFrame) -> np.ndarray:
         """Deliberate pure-Python reference used only for the loop-versus-vector timing."""
-        if not self.fitted:
-            raise RuntimeError("Pipeline must be fitted on training data first")
+        self._check()
         num_rows = df[self.numerical].values.tolist()
         cat_rows = df[self.categorical].values.tolist()
         means = self.mean_.tolist()
