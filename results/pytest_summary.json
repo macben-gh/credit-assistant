@@ -1,0 +1,7 @@
+{
+  "command": "python -m pytest -q",
+  "exit_code": 0,
+  "summary_line": "102 passed in 5.99s",
+  "passed": 102,
+  "failed": 0
+}
