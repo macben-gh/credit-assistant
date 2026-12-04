@@ -65,6 +65,8 @@ class Pipeline:
         self._cat_valid = self._cat_table != ""
         self.feature_names_ = list(self.numerical) + [f"{c}={k}" for c in self.categorical
                                                       for k in self.categories_[c]]
+        self.feature_index_ = {a: np.array([i for i, n in enumerate(self.feature_names_)
+                                            if n == a or n.startswith(a + "=")]) for a in self.attributes}
         # discretisation: training-quantile bin edges (duplicates removed for tied integers)
         q = np.linspace(0.0, 1.0, self.n_bins + 1)[1:-1]
         self.bin_edges_ = {c: np.unique(np.quantile(xn[:, j], q)) for j, c in enumerate(self.numerical)}
@@ -101,6 +103,16 @@ class Pipeline:
 
     def fit_transform(self, train: pd.DataFrame) -> np.ndarray:
         return self.fit(train).transform(train)
+
+    def attribute_features(self, attr: str, values) -> np.ndarray:
+        """The transformed columns of one attribute for an array of raw values, shape (n, k)."""
+        self._check()
+        v = np.atleast_1d(values)
+        if attr in self.numerical:
+            j = self.numerical.index(attr)
+            return ((v.astype(np.float64) - self.mean_[j]) / self.scale_[j])[:, None]
+        cats = np.asarray(self.categories_[attr], dtype="<U8")
+        return (v.astype("<U8")[:, None] == cats[None, :]).astype(np.float64)
 
     # ------------------------------------------------------------------ discrete codes (Naive Bayes)
     def discretise_cols(self, cols: dict[str, np.ndarray]) -> np.ndarray:
