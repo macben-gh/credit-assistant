@@ -1,0 +1,80 @@
+{
+ "clear_approval": {
+  "source_row": 769,
+  "split": "validation",
+  "application": {
+   "checking_status": "A14",
+   "duration": 12,
+   "credit_history": "A34",
+   "purpose": "A43",
+   "credit_amount": 1655,
+   "savings": "A61",
+   "employment": "A75",
+   "installment_rate": 2,
+   "personal_status_sex": "A93",
+   "other_debtors": "A101",
+   "residence_since": 4,
+   "property": "A121",
+   "age": 63,
+   "other_installment_plans": "A143",
+   "housing": "A152",
+   "existing_credits": 2,
+   "job": "A172",
+   "num_dependents": 1,
+   "telephone": "A192",
+   "foreign_worker": "A201"
+  }
+ },
+ "borderline": {
+  "source_row": 401,
+  "split": "validation",
+  "application": {
+   "checking_status": "A12",
+   "duration": 18,
+   "credit_history": "A34",
+   "purpose": "A49",
+   "credit_amount": 1887,
+   "savings": "A65",
+   "employment": "A73",
+   "installment_rate": 4,
+   "personal_status_sex": "A94",
+   "other_debtors": "A101",
+   "residence_since": 4,
+   "property": "A121",
+   "age": 28,
+   "other_installment_plans": "A141",
+   "housing": "A152",
+   "existing_credits": 2,
+   "job": "A173",
+   "num_dependents": 1,
+   "telephone": "A191",
+   "foreign_worker": "A201"
+  }
+ },
+ "rejection_with_counterfactual": {
+  "source_row": 530,
+  "split": "validation",
+  "application": {
+   "checking_status": "A12",
+   "duration": 36,
+   "credit_history": "A32",
+   "purpose": "A46",
+   "credit_amount": 2273,
+   "savings": "A61",
+   "employment": "A74",
+   "installment_rate": 3,
+   "personal_status_sex": "A93",
+   "other_debtors": "A101",
+   "residence_since": 1,
+   "property": "A123",
+   "age": 32,
+   "other_installment_plans": "A143",
+   "housing": "A152",
+   "existing_credits": 2,
+   "job": "A173",
+   "num_dependents": 2,
+   "telephone": "A191",
+   "foreign_worker": "A201"
+  }
+ }
+}
