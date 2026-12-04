@@ -1,0 +1,10 @@
+fact,attributes,definition
+overdrawn_account,checking_status,checking account balance below 0 DM
+low_savings,savings,savings below 100 DM
+large_amount,credit_amount,"credit amount above 7,500 DM"
+long_term,duration,duration above 36 months
+high_installment_burden,installment_rate,installment rate in the highest category (4)
+past_payment_delay,credit_history,delay in paying off credit in the past
+unemployed,employment,currently unemployed
+no_guarantor,other_debtors,no guarantor or co-applicant
+no_property,property,no known property

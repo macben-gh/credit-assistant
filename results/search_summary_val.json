@@ -1,0 +1,26 @@
+{
+  "scorer": "Naive Bayes (n_bins=8), threshold 0.14",
+  "split": "validation (seed 42)",
+  "n_rejected": 121,
+  "n_found": 105,
+  "n_not_found": {
+    "exhausted_within_cost_cap": 16
+  },
+  "n_cost_differs_ucs_vs_astar": 0,
+  "mean_cost_found": 5.695238095238095,
+  "mean_attributes_changed_found": 1.7714285714285714,
+  "nodes_expanded_mean": {
+    "ucs": 243.63636363636363,
+    "astar": 211.16528925619835
+  },
+  "nodes_expanded_median": {
+    "ucs": 44.0,
+    "astar": 29.0
+  },
+  "runtime_ms_mean": {
+    "ucs": 44.755721049570695,
+    "astar": 40.79579414876342
+  },
+  "cost_cap": 15,
+  "node_cap": 20000
+}

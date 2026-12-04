@@ -1,0 +1,25 @@
+split,rule,kind,n_fired,share_fired
+train,R1,inference,44,0.07333333333333333
+train,R2,inference,48,0.08
+train,R3,inference,169,0.2816666666666667
+train,R4,inference,130,0.21666666666666667
+train,R5,inference,71,0.11833333333333333
+train,R6,hard_reject,18,0.03
+train,R7,hard_reject,4,0.006666666666666667
+train,R8,refer,7,0.011666666666666667
+train,R9,refer,26,0.043333333333333335
+train,R10,refer,70,0.11666666666666667
+train,any hard_reject,outcome,22,0.03666666666666667
+train,any refer_for_review,outcome,91,0.15166666666666667
+val,R1,inference,19,0.095
+val,R2,inference,17,0.085
+val,R3,inference,62,0.31
+val,R4,inference,43,0.215
+val,R5,inference,24,0.12
+val,R6,hard_reject,4,0.02
+val,R7,hard_reject,1,0.005
+val,R8,refer,4,0.02
+val,R9,refer,9,0.045
+val,R10,refer,21,0.105
+val,any hard_reject,outcome,5,0.025
+val,any refer_for_review,outcome,33,0.165

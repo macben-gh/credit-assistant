@@ -1,0 +1,11 @@
+rule,kind,if,then,text,attributes_used
+R1,inference,large_amount,large_exposure,A credit amount above the limit is a large exposure.,credit_amount
+R2,inference,long_term,large_exposure,A duration above the limit is a large exposure.,duration
+R3,inference,high_installment_burden AND low_savings,repayment_strain,A high installment burden with low savings indicates repayment strain.,"installment_rate, savings"
+R4,inference,overdrawn_account AND low_savings,weak_liquidity,An overdrawn account with low savings indicates weak liquidity.,"checking_status, savings"
+R5,inference,large_exposure AND no_guarantor,unsecured_exposure,A large exposure without a guarantor is an unsecured exposure.,"credit_amount, duration, other_debtors"
+R6,hard_reject,unsecured_exposure AND weak_liquidity,hard_reject,An unsecured large exposure with weak liquidity may not be approved automatically.,"checking_status, credit_amount, duration, other_debtors, savings"
+R7,hard_reject,past_payment_delay AND repayment_strain AND overdrawn_account,hard_reject,Past payment delays with repayment strain and an overdrawn account may not be approved automatically.,"checking_status, credit_history, installment_rate, savings"
+R8,refer,unemployed AND large_exposure,refer_for_review,An unemployed applicant seeking a large exposure is referred for review.,"credit_amount, duration, employment"
+R9,refer,unsecured_exposure AND no_property,refer_for_review,An unsecured large exposure with no known property is referred for review.,"credit_amount, duration, other_debtors, property"
+R10,refer,weak_liquidity AND repayment_strain,refer_for_review,Weak liquidity combined with repayment strain is referred for review.,"checking_status, installment_rate, savings"

@@ -9,8 +9,9 @@ search and A*) to generate counterfactual explanations: the smallest realistic s
 of attribute changes that would reverse a proposed rejection. The agent never
 rejects automatically; every proposed rejection is referred to a human.
 
-**Status:** Phase 1 complete (data, code-book, splits, DIKW, PEAS, task environment,
-loop-versus-vector timing). Later phases add the remaining components.
+**Status:** Phases 1 and 2 complete (data, code-book, splits, DIKW, PEAS, task
+environment, timing; leak-free pipeline, rule base with forward chaining, Naive Bayes,
+UCS and A* counterfactual search). Later phases add the remaining components.
 
 ## Setup
 
@@ -51,10 +52,13 @@ downloads it once from UCI.
 | `config.py` | Seed, paths, data source and hashes, cost matrix, split ratios, search budgets |
 | `run_all.py` | End-to-end study; writes everything in `results/` and `figures/` |
 | `src/credit_assistant/data.py` | Download, hash check, loading, code-book, validation, derived attributes, splits, DIKW table |
-| `src/credit_assistant/pipeline.py` | Leak-free one-hot encoding and standardisation (fit on training rows only) |
+| `src/credit_assistant/pipeline.py` | Leak-free one-hot encoding, standardisation and quantile discretisation (fit on training rows only) |
+| `src/credit_assistant/rules.py` | Week 4 rule base (illustrative policy) and forward chaining with trace |
+| `src/credit_assistant/naive_bayes.py` | Week 4 Naive Bayes in log space with Laplace smoothing |
+| `src/credit_assistant/search.py` | Week 3 counterfactual search: action/cost table, UCS, A*, plain-language explanation |
 | `src/credit_assistant/timing.py` | Week 1 loop-versus-vector comparisons |
 | `src/credit_assistant/design.py` | Week 2 PEAS specification and task-environment table |
-| `src/credit_assistant/metrics.py` | Confusion matrix, expected cost, cost-minimising threshold (more added later) |
+| `src/credit_assistant/metrics.py` | Confusion matrix, expected cost, threshold sweep, AUC (more added later) |
 | `tests/` | pytest unit tests and hand-checked cases |
 | `data/raw/` | `german.data`, `german.doc`, `SHA256SUMS` |
 | `data/processed/splits.json` | Row indices of train/validation/test for seeds 42 to 46 |
@@ -144,3 +148,42 @@ Appendix B.
     through all four levels. The Knowledge and Wisdom cells are filled by the agent
     once the rules and models exist; until then they say "Pending" rather than
     showing invented values.
+11. **Rule base.** Ten group-designed, illustrative Horn-clause rules (not real bank
+    policy) over nine base facts; listed in `results/rules.csv`. Policy limits:
+    large amount above 7,500 DM, long term above 36 months (chosen by the group as
+    round values that flag a minority of training applicants). Rules R5 and R6 chain
+    on earlier conclusions; R6 and R7 conclude `hard_reject`; R8 to R10 conclude
+    `refer_for_review`. Two rules with the same conclusion express a disjunction.
+    A check that runs on import refuses any rule that depends, directly or through a
+    chain, on age, personal status/sex or foreign-worker status. Firing frequencies
+    are reported on training and validation rows now and on the test set only in the
+    final evaluation.
+12. **Forward chaining.** A single-record version returns the firing trace; a version
+    vectorised over records (each fact a boolean array) is used for frequencies and
+    inside the search. A test asserts both agree on all 1,000 records.
+13. **Naive Bayes.** All 20 attributes treated as categorical: code-book position for the
+    13 categorical attributes (so the category set does not depend on the data), and
+    training-quantile bins for the 7 numerical ones (chosen over Gaussian likelihoods
+    because amount and duration are skewed and several numericals are small integer
+    scales). Laplace smoothing with alpha = 1. Number of bins selected from {3, 5, 8} by
+    validation expected cost at the validation-optimal threshold (ties to fewer bins).
+    Cross-checked against scikit-learn's `CategoricalNB` on identical inputs (reference only).
+14. **Counterfactual actions.** The default cost table from the brief, with these
+    group-reviewable choices: "no savings account / unknown" (A65) is treated as the
+    bottom of the savings ladder (A65 to A61 to A62 to A63 to A64); "no checking
+    account" (A14) can move to "0 to 200 DM" (A12), as opening an account; a guarantor
+    can be added only when there is none (A101 to A103); employment can only increase.
+    Housing is classed as slow or costly, but the default cost table gives it no cost,
+    so it has no action. Attributes not in the cost table have no actions.
+15. **Goal test.** The goal is that the decision would become APPROVE: P(bad) <=
+    threshold (the agent proposes rejection when P(bad) > threshold) and no hard-reject
+    rule fires. Every goal check re-runs the fitted pipeline and model on the modified
+    record.
+16. **A* heuristic.** h(s) = max(0, z(s) - z*) / r. For an additive model (Naive Bayes,
+    logistic regression) r is computed exactly as the largest logit drop per unit cost
+    over every transition each action can make (every integer value for numerical
+    actions, up to the larger of the training maximum and the applicant's value). The
+    heuristic is then admissible and consistent; a closed set is used.
+17. **Temporary scorer for Phase 2.** Naive Bayes (all attributes) with its
+    validation-selected bins and threshold. Phase 2 search results are on validation
+    applicants; the test set is first used in the final evaluation.

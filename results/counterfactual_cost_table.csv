@@ -1,0 +1,8 @@
+action,attribute,cost,description
+reduce_amount,credit_amount,1,reduce the credit amount by 500 DM (not below 250 DM)
+reduce_duration,duration,1,reduce the duration by 6 months (not below 4 months)
+lower_installment_rate,installment_rate,2,lower the installment-rate category by 1 (not below 1)
+raise_savings,savings,3,raise savings by one band (no account -> < 100 -> 100-500 -> 500-1000 -> >= 1000 DM)
+raise_checking,checking_status,3,raise the checking-account band by one (< 0 -> 0-200 -> >= 200 DM; no account -> 0-200 DM)
+add_guarantor,other_debtors,4,add a guarantor (only when there is none)
+raise_employment,employment,5,raise employment length by one band (can only increase)

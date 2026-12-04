@@ -1,0 +1,4 @@
+row,explanation,cost,n_changed
+107,Changing the duration from 12 months to 6 months would change the decision (estimated risk 0.21 -> 0.08; change cost 1).,1.0,1
+724,"Changing the credit amount from 2,570 DM to 1,570 DM and changing the duration from 27 months to 9 months would change the decision (estimated risk 0.34 -> 0.12; change cost 5).",5.0,2
+885,"Changing the duration from 12 months to 6 months, changing savings from < 100 DM to >= 1000 DM and changing employment length from < 1 year to 1 to < 4 years would change the decision (estimated risk 0.84 -> 0.14; change cost 15).",15.0,3

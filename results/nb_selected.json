@@ -1,0 +1,16 @@
+{
+  "all_attributes": {
+    "n_bins": 8,
+    "threshold": 0.14,
+    "val_expected_cost": 0.455
+  },
+  "no_protected": {
+    "n_bins": 3,
+    "threshold": 0.18,
+    "val_expected_cost": 0.45
+  },
+  "reference_check": {
+    "reference": "sklearn.naive_bayes.CategoricalNB(alpha=1)",
+    "max_abs_diff_val_proba": 1.5543122344752192e-15
+  }
+}
