@@ -9,9 +9,10 @@ search and A*) to generate counterfactual explanations: the smallest realistic s
 of attribute changes that would reverse a proposed rejection. The agent never
 rejects automatically; every proposed rejection is referred to a human.
 
-**Status:** Phases 1 and 2 complete (data, code-book, splits, DIKW, PEAS, task
-environment, timing; leak-free pipeline, rule base with forward chaining, Naive Bayes,
-UCS and A* counterfactual search). Later phases add the remaining components.
+**Status:** Phases 1 to 3 complete (data, code-book, splits, DIKW, PEAS, task
+environment, timing; leak-free pipeline, rules, Naive Bayes, UCS and A* search;
+logistic regression, perceptron and separability test, MLP with gradient check, model
+selection). Phase 4 adds the agent, guardrails and the final evaluation.
 
 ## Setup
 
@@ -59,6 +60,12 @@ downloads it once from UCI.
 | `src/credit_assistant/timing.py` | Week 1 loop-versus-vector comparisons |
 | `src/credit_assistant/design.py` | Week 2 PEAS specification and task-environment table |
 | `src/credit_assistant/metrics.py` | Confusion matrix, expected cost, threshold sweep, AUC (more added later) |
+| `src/credit_assistant/logistic.py` | Week 5 logistic regression by batch gradient descent |
+| `src/credit_assistant/perceptron.py` | Week 6 perceptron (pocket) and LP separability cross-check |
+| `src/credit_assistant/mlp.py` | Week 7 one-hidden-layer MLP, hand-derived backpropagation, Adam, early stopping |
+| `src/credit_assistant/gradcheck.py` | Central-difference gradient checking |
+| `src/credit_assistant/experiments.py` | Grids, validation thresholds and model selection on one split |
+| `src/credit_assistant/plots.py` | Shared figure style (300 dpi) |
 | `tests/` | pytest unit tests and hand-checked cases |
 | `data/raw/` | `german.data`, `german.doc`, `SHA256SUMS` |
 | `data/processed/splits.json` | Row indices of train/validation/test for seeds 42 to 46 |
@@ -187,3 +194,40 @@ Appendix B.
 17. **Temporary scorer for Phase 2.** Naive Bayes (all attributes) with its
     validation-selected bins and threshold. Phase 2 search results are on validation
     applicants; the test set is first used in the final evaluation.
+18. **Logistic regression.** Zero initialisation (convex problem). Fixed learning rate
+    1 / L, where L = lambda_max(X^T X) / (4n) + lambda is computed once from the
+    training matrix before training; this step size guarantees the loss never
+    increases. Stopping rule: gradient norm below 1e-6, or 100,000 epochs. L2 grid
+    {0, 1e-3, 1e-2, 1e-1, 1, 3, 10}. The grid first ended at 1; because the selected
+    value was at the edge, 3 and 10 were added. Validation cost rose again at both,
+    so lambda = 1 is an interior choice. Reference: scikit-learn `LogisticRegression`
+    with C = 1 / (n lambda).
+19. **Calibration caveat.** Strong L2 shrinks predicted probabilities towards the base
+    rate (with lambda = 1, validation P(bad) lies between about 0.24 and 0.38), so the
+    theoretical 1/6 threshold, which assumes calibrated probabilities, would reject
+    everyone. The validation-optimal threshold is used, and both are reported.
+20. **Perceptron.** Learning rate 1, zero start, rows visited in a seeded random order
+    each epoch, at most 1,000 epochs. The inner loop over rows is Rosenblatt's
+    sequential update rule and cannot be vectorised without changing the algorithm;
+    end-of-epoch error counts are vectorised. Pocket variant (keep the weights with the
+    fewest training errors) is used for prediction; the plain variant is used for the
+    separability evidence. Cut-off candidates for the score are the midpoints between
+    sorted unique validation scores.
+21. **MLP.** tanh hidden layer with Xavier (Glorot) uniform initialisation (tanh is
+    smooth, which keeps the gradient check free of kinks), sigmoid output, BCE plus
+    L2 on weights only. Hand-written Adam (learning rate 1e-3, beta 0.9 and 0.999),
+    batch size 32, at most 500 epochs, early stopping on validation BCE with
+    patience 30 and the best weights restored. Grid: hidden units {4, 8, 16} x L2
+    {0, 1e-3, 1e-2}; ties go to the earlier grid point (fewer units, then smaller L2).
+22. **Gradient check.** Central differences, eps = 1e-5, float64, 16 training rows,
+    lambda = 1e-2. Two errors per tensor are reported: the element-wise maximum
+    relative error and the norm-based relative error. Element-wise errors near 1e-7
+    occur only on elements whose gradient is tiny, where finite-difference rounding
+    (absolute error about 1e-11) dominates.
+23. **Model selection.** Within each family the configuration with the lowest
+    validation expected cost (at its validation-optimal threshold) is kept; across
+    families the lowest validation cost wins, with ties going to the more transparent
+    family (logistic regression, Naive Bayes, perceptron, MLP). Validation data are
+    used for early stopping, thresholds and selection, so validation costs are
+    optimistic; only the test set gives an unbiased estimate. A test asserts that
+    scrambling the test rows changes nothing in selection.

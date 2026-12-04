@@ -1,0 +1,15 @@
+{
+  "data": "training rows, seed 42, all attributes, one-hot + standardised (61 features)",
+  "perceptron_max_epochs": 1000,
+  "perceptron_reached_zero_errors": false,
+  "perceptron_min_end_of_epoch_errors": 131,
+  "perceptron_final_epoch_errors": 226,
+  "pocket_train_errors": 131,
+  "n_train": 600,
+  "lp_cross_check": {
+    "status": 2,
+    "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+    "separable": false
+  },
+  "verdict": "not linearly separable"
+}

@@ -1,5 +1,5 @@
 step,implementation,n_records,output_shape,repeats,calls_per_repeat,mean_ms_per_call,sd_ms_per_call
-encode (standardise + one-hot),pure Python loops,1000,"(1000, 61)",7,5,5.210793885719665,0.07940441237100983
-encode (standardise + one-hot),vectorised NumPy,1000,"(1000, 61)",7,50,2.2882928371421123,0.3273389794500963
-logistic-regression gradient,pure Python loops,600,"(62,)",7,5,4.4578011999939395,0.14963293886167572
-logistic-regression gradient,vectorised NumPy,600,"(62,)",7,500,0.036681688571336836,0.00033654099095579293
+encode (standardise + one-hot),pure Python loops,1000,"(1000, 61)",7,5,5.497195228567112,0.18056384658130703
+encode (standardise + one-hot),vectorised NumPy,1000,"(1000, 61)",7,50,2.5773144742860103,0.13408907684164134
+logistic-regression gradient,pure Python loops,600,"(62,)",7,5,4.7793541714262195,0.015001903576484793
+logistic-regression gradient,vectorised NumPy,600,"(62,)",7,500,0.03136333257141035,0.00023087212631043192

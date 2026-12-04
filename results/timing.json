@@ -2,11 +2,11 @@
   "encode": {
     "allclose": true,
     "max_abs_diff": 0.0,
-    "speedup_mean": 2.2771534312136
+    "speedup_mean": 2.1329159803403472
   },
   "gradient": {
     "allclose": true,
     "max_abs_diff": 5.551115123125783e-16,
-    "speedup_mean": 121.52660833278208
+    "speedup_mean": 152.3866815028101
   }
 }

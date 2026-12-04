@@ -1,0 +1,16 @@
+Gradient check: central differences, epsilon = 1e-5, float64
+Batch: 16 training rows drawn with seed 42; L2 strength lambda = 0.01 (on).
+max_rel_error = max_j |g_a - g_n| / max(|g_a|, |g_n|); norm_rel_error = ||g_a - g_n|| / (||g_a|| + ||g_n||)
+Guide: < 1e-7 good; > 1e-5 indicates a bug.
+
+MLP (61 inputs, 8 tanh hidden units, sigmoid output)
+tensor  shape            n   max_rel_error  norm_rel_error   max_abs_error
+W1      (61, 8)        488       2.418e-07       7.491e-11       3.438e-11
+b1      (8,)             8       3.101e-09       2.504e-10       8.796e-12
+W2      (8, 1)           8       3.858e-10       2.171e-11       4.855e-12
+b2      (1,)             1       1.328e-10       6.642e-11       3.697e-12
+
+Logistic regression
+tensor  shape            n   max_rel_error  norm_rel_error   max_abs_error
+w       (61,)           61       2.977e-08       1.475e-11       7.312e-12
+b       (1,)             1       4.277e-12       2.138e-12       2.223e-13

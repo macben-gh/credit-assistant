@@ -1,0 +1,18 @@
+{
+  "all_attributes": {
+    "model": "logistic_regression",
+    "config": {
+      "lam": 1.0
+    },
+    "threshold": 0.3,
+    "val_expected_cost": 0.355
+  },
+  "no_protected": {
+    "model": "logistic_regression",
+    "config": {
+      "lam": 1.0
+    },
+    "threshold": 0.29,
+    "val_expected_cost": 0.41
+  }
+}

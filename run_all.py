@@ -16,6 +16,9 @@ import pandas as pd  # noqa: E402
 
 from credit_assistant import data, design, metrics, rules, search, timing  # noqa: E402
 from credit_assistant.naive_bayes import fit_naive_bayes  # noqa: E402
+from credit_assistant import experiments, gradcheck, mlp, plots  # noqa: E402
+from credit_assistant.logistic import LogisticRegression  # noqa: E402
+from credit_assistant.perceptron import Perceptron, lp_separable  # noqa: E402
 
 
 def stage_data() -> "data.pd.DataFrame":
@@ -169,6 +172,149 @@ def stage_search(df, nb_choice: dict) -> None:
     print(json.dumps(summary, indent=2))
 
 
+def stage_gradient_check(df) -> None:
+    """Central differences, eps = 1e-5, float64, small batch, L2 switched on."""
+    split = data.load_splits(config.SEED)
+    tr = df.iloc[split["train"]]
+    from credit_assistant.pipeline import Pipeline
+    X = Pipeline().fit(tr).transform(tr)
+    y = tr.y.to_numpy(dtype=np.float64)
+    rng = np.random.default_rng(config.SEED)
+    batch = rng.choice(len(y), size=16, replace=False)
+    Xb, yb, lam, eps = X[batch], y[batch], 1e-2, 1e-5
+    P = mlp.init_params(X.shape[1], 8, rng)
+    res_mlp = gradcheck.compare(mlp.gradients(P, Xb, yb, lam),
+                                gradcheck.numerical_gradient(lambda q: mlp.loss(q, Xb, yb, lam), P, eps))
+    lr = LogisticRegression(lam=lam)
+    q = {"w": rng.normal(0, 0.1, X.shape[1]), "b": np.array([0.1])}
+    gw, gb = lr.gradient(Xb, yb, q["w"], q["b"][0])
+    res_lr = gradcheck.compare({"w": gw, "b": np.array([gb])}, gradcheck.numerical_gradient(
+        lambda t: lr.loss(Xb, yb, t["w"], t["b"][0]), q, eps))
+    lines = ["Gradient check: central differences, epsilon = 1e-5, float64",
+             f"Batch: 16 training rows drawn with seed {config.SEED}; L2 strength lambda = {lam} (on).",
+             "max_rel_error = max_j |g_a - g_n| / max(|g_a|, |g_n|); norm_rel_error = ||g_a - g_n|| / (||g_a|| + ||g_n||)",
+             "Guide: < 1e-7 good; > 1e-5 indicates a bug.", ""]
+    for title, res in (("MLP (61 inputs, 8 tanh hidden units, sigmoid output)", res_mlp),
+                       ("Logistic regression", res_lr)):
+        lines.append(title)
+        lines.append(f"{'tensor':<8}{'shape':<12}{'n':>6}{'max_rel_error':>16}{'norm_rel_error':>16}{'max_abs_error':>16}")
+        for k, r in res.items():
+            lines.append(f"{k:<8}{str(tuple(r['shape'])):<12}{r['n']:>6}{r['max_rel_error']:>16.3e}"
+                         f"{r['norm_rel_error']:>16.3e}{r['max_abs_error']:>16.3e}")
+        lines.append("")
+    (config.RESULTS / "gradient_check.txt").write_text("\n".join(lines))
+    (config.RESULTS / "gradient_check.json").write_text(json.dumps({"mlp": res_mlp, "logistic": res_lr}, indent=2))
+    print("\n".join(lines))
+
+
+def stage_models(df) -> dict:
+    """Weeks 5 to 7 on the canonical split: grids, thresholds, separability, selection, figures."""
+    split = data.load_splits(config.SEED)
+    tr, va = df.iloc[split["train"]], df.iloc[split["val"]]
+    variants = {"all_attributes": (), "no_protected": config.PROTECTED_ATTRIBUTES}
+    out, grids, sel_rows = {}, [], []
+    for variant, exclude in variants.items():
+        best, grid = experiments.select(df, split, exclude, config.SEED)
+        grid.insert(0, "variant", variant)
+        grids.append(grid)
+        for fam in experiments.GRIDS:
+            b = best[fam]
+            sel_rows.append({"variant": variant, "model": fam, "config": repr(b["config"]),
+                             **metrics.classification_summary(va.y, b["val_scores"], b["threshold"]),
+                             "selected": fam == best["_selected"]})
+        out[variant] = best
+    pd.concat(grids).to_csv(config.RESULTS / "model_grid_val.csv", index=False)
+    sel = pd.DataFrame(sel_rows)
+    sel.to_csv(config.RESULTS / "model_selection_val.csv", index=False)
+    chosen = {v: {"model": out[v]["_selected"], "config": out[v][out[v]["_selected"]]["config"],
+                  "threshold": out[v][out[v]["_selected"]]["threshold"],
+                  "val_expected_cost": out[v][out[v]["_selected"]]["val_expected_cost"]} for v in variants}
+    (config.RESULTS / "selected_model.json").write_text(json.dumps(chosen, indent=2))
+    print(sel[["variant", "model", "config", "threshold", "expected_cost", "accuracy", "recall_bad", "auc",
+               "selected"]].round(3).to_string(index=False))
+
+    best = out["all_attributes"]
+    # ---- logistic regression: convergence, monotone loss, reference comparison (reference only)
+    lr_sc = best["logistic_regression"]["scorer"]
+    m = lr_sc.model
+    from sklearn.linear_model import LogisticRegression as SkLR
+    Xtr, Xva = lr_sc.pipeline.transform(tr), lr_sc.pipeline.transform(va)
+    ref = (SkLR(C=1.0 / (len(tr) * m.lam), tol=1e-10, max_iter=100_000) if m.lam > 0
+           else SkLR(penalty=None, tol=1e-10, max_iter=100_000)).fit(Xtr, tr.y)
+    lr_info = {"lam": m.lam, "learning_rate": m.lr_, "epochs": m.epochs_, "converged": m.converged_,
+               "final_loss": float(m.loss_history_[-1]),
+               "loss_monotone_non_increasing": bool(np.all(np.diff(m.loss_history_) <= 1e-15)),
+               "reference": "sklearn LogisticRegression, C = 1 / (n * lam)",
+               "max_abs_diff_val_proba": float(np.abs(m.predict_proba(Xva) - ref.predict_proba(Xva)[:, 1]).max()),
+               "max_abs_diff_coef": float(np.abs(m.w_ - ref.coef_[0]).max())}
+    (config.RESULTS / "logistic_training.json").write_text(json.dumps(lr_info, indent=2))
+    fig, ax = plots.new()
+    h = m.loss_history_
+    ax.plot(np.arange(len(h)), h, color=plots.SERIES[0])
+    ax.set(xlabel="Epoch (0 = initial weights)", ylabel="Training loss (BCE + L2)",
+           title=f"Logistic regression training loss (lambda = {m.lam:g}, learning rate {m.lr_:.3f})")
+    plots.save(fig, "fig_lr_training_loss.png")
+
+    # ---- threshold versus validation expected cost for the probabilistic models
+    fig, ax = plots.new()
+    names = {"logistic_regression": "Logistic regression", "naive_bayes": "Naive Bayes", "mlp": "MLP"}
+    for color, fam in zip(plots.SERIES, ("logistic_regression", "naive_bayes", "mlp")):
+        c = metrics.threshold_sweep(va.y, best[fam]["val_scores"])
+        i = int(np.argmin(c))
+        ax.plot(metrics.THRESHOLD_GRID, c, color=color,
+                label=f"{names[fam]} (minimum {c[i]:.3f} at {metrics.THRESHOLD_GRID[i]:.2f})")
+        ax.plot([metrics.THRESHOLD_GRID[i]], [c[i]], "o", ms=5, color=color, mec="white", mew=1.5)
+    ax.axvline(config.THEORETICAL_THRESHOLD, color=plots.TEXT2, ls="--", lw=1)
+    ax.annotate("theoretical 1/6", (config.THEORETICAL_THRESHOLD, ax.get_ylim()[1]), xytext=(4, -10),
+                textcoords="offset points", fontsize=8, color=plots.TEXT2)
+    ax.set(xlabel="Decision threshold on P(bad)", ylabel="Validation expected cost per applicant",
+           title="Expected cost versus threshold (validation set, seed 42)")
+    ax.legend(loc="lower right", fontsize=8)
+    plots.save(fig, "fig_threshold_cost_val.png")
+
+    # ---- perceptron: errors per epoch and separability evidence
+    pipe = best["perceptron"]["scorer"].pipeline
+    Xtr = pipe.transform(tr)
+    plain = Perceptron(max_epochs=1000, pocket=False, seed=config.SEED).fit(Xtr, tr.y.to_numpy())
+    lp = lp_separable(Xtr, tr.y.to_numpy())
+    sep = {"data": "training rows, seed 42, all attributes, one-hot + standardised (61 features)",
+           "perceptron_max_epochs": 1000, "perceptron_reached_zero_errors": plain.separated_epoch_ is not None,
+           "perceptron_min_end_of_epoch_errors": int(plain.errors_per_epoch_.min()),
+           "perceptron_final_epoch_errors": int(plain.errors_per_epoch_[-1]),
+           "pocket_train_errors": int(best["perceptron"]["scorer"].model.train_errors_),
+           "n_train": int(len(tr)), "lp_cross_check": lp,
+           "verdict": "linearly separable" if (lp["separable"] or plain.separated_epoch_) else "not linearly separable"}
+    (config.RESULTS / "perceptron_separability.json").write_text(json.dumps(sep, indent=2))
+    pd.DataFrame({"epoch": np.arange(1, len(plain.errors_per_epoch_) + 1),
+                  "updates_during_epoch": plain.updates_per_epoch_,
+                  "errors_end_of_epoch": plain.errors_per_epoch_}).to_csv(
+        config.RESULTS / "perceptron_errors_per_epoch.csv", index=False)
+    fig, ax = plots.new()
+    e = plain.errors_per_epoch_
+    ax.plot(np.arange(1, len(e) + 1), e, color=plots.SERIES[0], lw=0.8)
+    j = int(np.argmin(e))
+    plots.end_label(ax, j + 1, e[j], f"minimum {e[j]} errors (epoch {j + 1})", plots.SERIES[0])
+    ax.set_ylim(0, None)
+    ax.set(xlabel="Epoch", ylabel=f"Training rows misclassified (of {len(tr)})",
+           title="Perceptron training errors per epoch (no zero-error epoch in 1,000)")
+    plots.save(fig, "fig_perceptron_errors.png")
+
+    # ---- MLP: training and validation loss of the selected configuration
+    mm = best["mlp"]["scorer"].model
+    fig, ax = plots.new()
+    ep = np.arange(1, mm.epochs_run_ + 1)
+    ax.plot(ep, mm.train_loss_history_, color=plots.SERIES[0], label="Training (BCE + L2)")
+    ax.plot(ep, mm.val_loss_history_, color=plots.SERIES[1], label="Validation (BCE)")
+    ax.axvline(mm.best_epoch_, color=plots.TEXT2, ls="--", lw=1)
+    ax.annotate(f"best validation epoch {mm.best_epoch_} (weights restored)", (mm.best_epoch_, ax.get_ylim()[0]),
+                xytext=(-4, 8), textcoords="offset points", fontsize=8, color=plots.TEXT2, ha="right")
+    ax.set(xlabel="Epoch", ylabel="Loss",
+           title=f"MLP loss ({mm.n_hidden} hidden units, lambda = {mm.lam:g})")
+    ax.legend(loc="upper right")
+    plots.save(fig, "fig_mlp_loss.png")
+    return out
+
+
 def main() -> None:
     for d in (config.RESULTS, config.FIGURES, config.MODELS, config.LOGS, config.DATA_PROCESSED):
         d.mkdir(parents=True, exist_ok=True)
@@ -179,7 +325,9 @@ def main() -> None:
     stage_rules(df)
     nb_choice = stage_naive_bayes(df)
     stage_search(df, nb_choice["all_attributes"])
-    print("run_all: Phase 1 and 2 stages complete; outputs in results/")
+    stage_gradient_check(df)
+    stage_models(df)
+    print("run_all: Phases 1 to 3 complete; outputs in results/ and figures/")
 
 
 if __name__ == "__main__":
