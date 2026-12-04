@@ -9,10 +9,13 @@ search and A*) to generate counterfactual explanations: the smallest realistic s
 of attribute changes that would reverse a proposed rejection. The agent never
 rejects automatically; every proposed rejection is referred to a human.
 
-**Status:** Phases 1 to 4 complete: all seven components, the integrated agent with
-guardrails, the offline demonstration, and the final evaluation (5 seeds, bootstrap
-intervals, fairness, protected-attribute ablation, counterfactual realism). Phase 5
-adds the report and presentation material.
+**Status:** Phases 1 to 5 complete: all seven components, the integrated agent with
+guardrails, the offline demonstration, the final evaluation (5 seeds, bootstrap
+intervals, fairness, protected-attribute ablation, counterfactual realism), the report
+draft (`report/SCSC471_Project8_Report.docx`) and the presentation material in `docs/`.
+Still to be supplied by the group: member names, the GitHub URL, the brief's exact
+wording of the eight specific objectives, and the Appendix B contribution statements
+(each is marked with a Word comment in the report).
 
 ## Setup
 
@@ -58,6 +61,21 @@ Run the demonstration (loads saved weights from `models/`; no training; offline)
 
 Add `--model no_protected` to use the agent trained without protected attributes.
 
+Build the report and the presentation notes from `results/` (after `run_all.py`):
+
+```bash
+.venv/bin/python report/build_report.py
+```
+
+```bash
+.venv/bin/python report/build_docs.py
+```
+
+`build_report.py` runs pytest first (outcome in `results/pytest_summary.json`), writes
+`report/SCSC471_Project8_Report.docx`, and, when LibreOffice is installed, renders a PDF
+copy to fill the table-of-contents page numbers and check the page count
+(`report/pagination.json`). Without LibreOffice, update the table of contents in Word (F9).
+
 The raw data are committed in `data/raw/` and verified by SHA-256 on every load,
 so both commands work offline. If `data/raw/german.data` is missing, `run_all.py`
 downloads it once from UCI.
@@ -91,7 +109,10 @@ downloads it once from UCI.
 | `data/raw/` | `german.data`, `german.doc`, `SHA256SUMS` |
 | `data/processed/splits.json` | Row indices of train/validation/test for seeds 42 to 46 |
 | `results/` | CSV and JSON outputs read by the report |
-| `figures/`, `models/`, `logs/` | Figures (300 dpi PNG), saved weights, agent audit log (later phases) |
+| `figures/` | 300 dpi PNG, named after their report number: `fig1` to `fig4` in the body, `figF1` to `figF4` in Appendix F |
+| `models/`, `logs/` | Saved weights and demo applicants; agent audit logs (JSON lines) |
+| `report/` | `build_report.py` (report builder), `results_loader.py` (reads `results/`), `docx_helpers.py` (APA formatting), the built `.docx` and its PDF render |
+| `docs/` | `demo_script.md`, `demo_dry_run.txt`, `qa_sheet.md`, `teachback/` (seven one-page notes), built by `report/build_docs.py` |
 
 ## Data, licence and citation
 
@@ -287,3 +308,30 @@ Appendix B.
 30. **Demo applicants.** Chosen from the validation set (not the test set): the
     lowest-risk approval, the case closest to the threshold with no policy rule firing,
     and the median-cost proposed rejection with a counterfactual.
+31. **Report built from results.** The report and the presentation notes are generated
+    by `report/build_report.py` and `report/build_docs.py`, which read every number from
+    `results/` (and design parameters from `config.py`). No number is typed in by hand.
+    The test count comes from `results/pytest_summary.json`, written by the builder.
+32. **Figure numbering and Appendix F.** To keep the report body within 14 pages, four
+    training and diagnostic figures (logistic-regression loss, perceptron errors, MLP
+    loss, counterfactual-cost histogram) moved to an added Appendix F; files are named
+    after their report numbers (`fig1` to `fig4`, `figF1` to `figF4`). The brief lists
+    appendices A to E; Appendix F follows them so those labels are unchanged. To be
+    confirmed with the supervisor.
+33. **Specific objectives.** The brief's own list of eight specific objectives was not
+    available; the report states eight measurable objectives (one per week plus
+    integration and evaluation) and flags them for replacement with the brief's wording.
+34. **References.** Every reference was checked online before use. Wachter et al. is
+    cited as 2018 (Harvard Journal of Law & Technology), not 2017 as in the brief (the
+    arXiv preprint year). Elkan (2001) pages follow the IJCAI listing (973 to 977);
+    other copies give 973 to 978, flagged in the report. Groemping's report and the
+    South German Credit data set are cited as 2019a and 2019b.
+35. **Counterfactual goal versus the uncertainty band.** The search goal is a score at
+    or below the threshold, as the brief specifies, while guardrail G4 refers scores
+    within +/-0.01 of the threshold. A counterfactual can therefore move an applicant
+    from proposed rejection to a review referral rather than to approval (seen in the
+    demo). This is reported in the report and the demo script; setting the search goal at
+    threshold minus band is recommended but was not changed without the group's decision.
+36. **Phase 4 open questions.** Applied as recommended: both agent variants are
+    presented and neither is recommended for automated use; the +/-0.01 band is kept and
+    its effect reported; cost-table realism is treated as a limitation.
