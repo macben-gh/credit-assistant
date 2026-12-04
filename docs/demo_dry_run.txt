@@ -1,0 +1,36 @@
+Loaded logistic_regression:all_attributes:seed42 (threshold 0.30) from models/ - no training.
+==============================================================================
+Prepared applicant: clear approval (validation row 769)
+------------------------------------------------------------------------------
+Application: checking_status=A14, duration=12, credit_history=A34, purpose=A43, credit_amount=1655, savings=A61, employment=A75, installment_rate=2, personal_status_sex=A93, other_debtors=A101, residence_since=4, property=A121, age=63, other_installment_plans=A143, housing=A152, existing_credits=2, job=A172, num_dependents=1, telephone=A192, foreign_worker=A201
+Decision:    APPROVE   (proposed: approve; audit id 1d111d866cd4729f)
+Risk score:  0.2411   threshold 0.30
+Rules fired: none
+Explanation: APPROVE. Risk score from the logistic regression model: 0.2411 (threshold 0.30; the score ranks applicants but is not a calibrated probability). The risk score is below the threshold and no policy rule requires review.
+==============================================================================
+Prepared applicant: borderline (validation row 401)
+------------------------------------------------------------------------------
+Application: checking_status=A12, duration=18, credit_history=A34, purpose=A49, credit_amount=1887, savings=A65, employment=A73, installment_rate=4, personal_status_sex=A94, other_debtors=A101, residence_since=4, property=A121, age=28, other_installment_plans=A141, housing=A152, existing_credits=2, job=A173, num_dependents=1, telephone=A191, foreign_worker=A201
+Decision:    REFER-TO-HUMAN   (proposed: review; audit id fa0863ac4da8a43d)
+Risk score:  0.2998   threshold 0.30
+Rules fired: none
+Explanation: REFER-TO-HUMAN. Risk score from the logistic regression model: 0.2998 (threshold 0.30; the score ranks applicants but is not a calibrated probability). Referred because: risk score within +/-0.01 of the threshold (uncertainty band).
+==============================================================================
+Prepared applicant: rejection with counterfactual (validation row 530)
+------------------------------------------------------------------------------
+Application: checking_status=A12, duration=36, credit_history=A32, purpose=A46, credit_amount=2273, savings=A61, employment=A74, installment_rate=3, personal_status_sex=A93, other_debtors=A101, residence_since=1, property=A123, age=32, other_installment_plans=A143, housing=A152, existing_credits=2, job=A173, num_dependents=2, telephone=A191, foreign_worker=A201
+Decision:    REFER-TO-HUMAN   (proposed: reject; audit id db4446f0ae021e5f)
+Risk score:  0.3234   threshold 0.30
+Rules fired: none
+Explanation: REFER-TO-HUMAN with a proposed rejection. Risk score from the logistic regression model: 0.3234 (threshold 0.30; the score ranks applicants but is not a calibrated probability). Referred because: proposed rejection: risk score 0.3234 is above the threshold 0.30. Counterfactual: Changing the duration from 36 months to 12 months would change the decision (estimated risk 0.32 -> 0.30; change cost 4).
+
+# Live edit: apply the counterfactual
+Loaded logistic_regression:all_attributes:seed42 (threshold 0.30) from models/ - no training.
+==============================================================================
+Live applicant (based on 'rejection_with_counterfactual')
+------------------------------------------------------------------------------
+Application: checking_status=A12, duration=12, credit_history=A32, purpose=A46, credit_amount=2273, savings=A61, employment=A74, installment_rate=3, personal_status_sex=A93, other_debtors=A101, residence_since=1, property=A123, age=32, other_installment_plans=A143, housing=A152, existing_credits=2, job=A173, num_dependents=2, telephone=A191, foreign_worker=A201
+Decision:    REFER-TO-HUMAN   (proposed: review; audit id ef426772b3f67bf6)
+Risk score:  0.2983   threshold 0.30
+Rules fired: none
+Explanation: REFER-TO-HUMAN. Risk score from the logistic regression model: 0.2983 (threshold 0.30; the score ranks applicants but is not a calibrated probability). Referred because: risk score within +/-0.01 of the threshold (uncertainty band).
