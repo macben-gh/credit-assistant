@@ -1,0 +1,66 @@
+                          step    implementation  n_records output_shape  repeats  calls_per_repeat  mean_ms_per_call  sd_ms_per_call
+encode (standardise + one-hot) pure Python loops       1000   (1000, 61)        7                 5          5.159517        0.077619
+encode (standardise + one-hot)  vectorised NumPy       1000   (1000, 61)        7                50          2.032668        0.014162
+  logistic-regression gradient pure Python loops        600        (62,)        7                 5          2.498025        0.042771
+  logistic-regression gradient  vectorised NumPy        600        (62,)        7               500          0.022940        0.000304
+encode: allclose=True  speed-up=2.5x
+gradient: allclose=True  speed-up=108.9x
+{
+  "scorer": "Naive Bayes (n_bins=8), threshold 0.14",
+  "split": "validation (seed 42)",
+  "n_rejected": 121,
+  "n_found": 105,
+  "n_not_found": {
+    "exhausted_within_cost_cap": 16
+  },
+  "n_cost_differs_ucs_vs_astar": 0,
+  "mean_cost_found": 5.695238095238095,
+  "mean_attributes_changed_found": 1.7714285714285714,
+  "nodes_expanded_mean": {
+    "ucs": 243.63636363636363,
+    "astar": 211.16528925619835
+  },
+  "nodes_expanded_median": {
+    "ucs": 44.0,
+    "astar": 29.0
+  },
+  "runtime_ms_mean": {
+    "ucs": 32.06234531404984,
+    "astar": 31.122076752061474
+  },
+  "cost_cap": 15,
+  "node_cap": 20000
+}
+Gradient check: central differences, epsilon = 1e-5, float64
+Batch: 16 training rows drawn with seed 42; L2 strength lambda = 0.01 (on).
+max_rel_error = max_j |g_a - g_n| / max(|g_a|, |g_n|); norm_rel_error = ||g_a - g_n|| / (||g_a|| + ||g_n||)
+Guide: < 1e-7 good; > 1e-5 indicates a bug.
+
+MLP (61 inputs, 8 tanh hidden units, sigmoid output)
+tensor  shape            n   max_rel_error  norm_rel_error   max_abs_error
+W1      (61, 8)        488       2.418e-07       7.491e-11       3.438e-11
+b1      (8,)             8       3.101e-09       2.504e-10       8.796e-12
+W2      (8, 1)           8       3.858e-10       2.171e-11       4.855e-12
+b2      (1,)             1       1.328e-10       6.642e-11       3.697e-12
+
+Logistic regression
+tensor  shape            n   max_rel_error  norm_rel_error   max_abs_error
+w       (61,)           61       2.977e-08       1.475e-11       7.312e-12
+b       (1,)             1       4.277e-12       2.138e-12       2.223e-13
+
+       variant               model                               config  threshold  expected_cost  accuracy  recall_bad   auc  selected
+all_attributes         naive_bayes                        {'n_bins': 8}      0.140          0.455     0.645       0.917 0.801     False
+all_attributes logistic_regression                         {'lam': 1.0}      0.300          0.355     0.745       0.917 0.825      True
+all_attributes          perceptron {'pocket': True, 'max_epochs': 1000}    -20.307          0.575     0.565       0.883 0.766     False
+all_attributes                 mlp          {'n_hidden': 4, 'lam': 0.0}      0.140          0.445     0.615       0.950 0.838     False
+  no_protected         naive_bayes                        {'n_bins': 3}      0.180          0.450     0.670       0.900 0.790     False
+  no_protected logistic_regression                         {'lam': 1.0}      0.290          0.410     0.630       0.967 0.818      True
+  no_protected          perceptron {'pocket': True, 'max_epochs': 1000}    -14.055          0.495     0.585       0.933 0.776     False
+  no_protected                 mlp          {'n_hidden': 4, 'lam': 0.0}      0.150          0.430     0.610       0.967 0.821     False
+Phase 4: repeated seeds
+  seed 42 done
+  seed 43 done
+  seed 44 done
+  seed 45 done
+  seed 46 done
+run_all: complete; outputs in results/, figures/, models/ and logs/

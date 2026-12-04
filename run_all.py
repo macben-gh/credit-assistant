@@ -16,7 +16,7 @@ import pandas as pd  # noqa: E402
 
 from credit_assistant import data, design, metrics, rules, search, timing  # noqa: E402
 from credit_assistant.naive_bayes import fit_naive_bayes  # noqa: E402
-from credit_assistant import experiments, gradcheck, mlp, plots  # noqa: E402
+from credit_assistant import experiments, final_evaluation, gradcheck, mlp, plots  # noqa: E402
 from credit_assistant.logistic import LogisticRegression  # noqa: E402
 from credit_assistant.perceptron import Perceptron, lp_separable  # noqa: E402
 
@@ -326,8 +326,9 @@ def main() -> None:
     nb_choice = stage_naive_bayes(df)
     stage_search(df, nb_choice["all_attributes"])
     stage_gradient_check(df)
-    stage_models(df)
-    print("run_all: Phases 1 to 3 complete; outputs in results/ and figures/")
+    sel42 = stage_models(df)
+    final_evaluation.run(df, sel42)
+    print("run_all: complete; outputs in results/, figures/, models/ and logs/")
 
 
 if __name__ == "__main__":

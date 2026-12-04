@@ -1,0 +1,58 @@
+{
+  "all_attributes": {
+    "model": "logistic_regression:all_attributes:seed42",
+    "threshold": 0.3,
+    "band": 0.01,
+    "n_test": 200,
+    "decisions": {
+      "REFER-TO-HUMAN": 131,
+      "APPROVE": 69
+    },
+    "proposed_outcomes": {
+      "reject": 92,
+      "approve": 69,
+      "review": 35,
+      "abstain": 4
+    },
+    "referral_share": 0.655,
+    "referred_for_proposed_rejection": 92,
+    "referred_by_hard_reject_rule": 6,
+    "referred_by_review_rule": 30,
+    "referred_by_uncertainty_band": 54,
+    "abstained": 4,
+    "approved_share": 0.345,
+    "expected_cost_of_proposals": 0.63,
+    "expected_cost_note": "proposed rejections and abstentions counted as predicted bad",
+    "bad_rate_among_approved": 0.13043478260869565,
+    "audit_log": "logs/audit_test_all_attributes.jsonl",
+    "audit_entries": 200
+  },
+  "no_protected": {
+    "model": "logistic_regression:no_protected:seed42",
+    "threshold": 0.29,
+    "band": 0.01,
+    "n_test": 200,
+    "decisions": {
+      "REFER-TO-HUMAN": 161,
+      "APPROVE": 39
+    },
+    "proposed_outcomes": {
+      "reject": 127,
+      "approve": 39,
+      "review": 30,
+      "abstain": 4
+    },
+    "referral_share": 0.805,
+    "referred_for_proposed_rejection": 127,
+    "referred_by_hard_reject_rule": 6,
+    "referred_by_review_rule": 30,
+    "referred_by_uncertainty_band": 67,
+    "abstained": 4,
+    "approved_share": 0.195,
+    "expected_cost_of_proposals": 0.625,
+    "expected_cost_note": "proposed rejections and abstentions counted as predicted bad",
+    "bad_rate_among_approved": 0.07692307692307693,
+    "audit_log": "logs/audit_test_no_protected.jsonl",
+    "audit_entries": 200
+  }
+}

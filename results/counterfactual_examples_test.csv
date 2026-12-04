@@ -1,0 +1,4 @@
+test_row,actual_class,risk_score,risk_after,cost,fired_rules,plain_language
+30,good,0.302,0.296,1.0,,Changing the term from 18 to 12 months would change the decision.
+157,good,0.315,0.296,5.0,R3+R4+R10,Changing the term from 12 to 6 months and the installment-rate category from 4 to 2 would change the decision.
+938,bad,0.375,0.297,15.0,R2+R3+R5+R9,Changing the term from 60 to 6 months and the installment-rate category from 4 to 1 would change the decision.

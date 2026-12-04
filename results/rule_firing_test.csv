@@ -1,0 +1,13 @@
+rule,kind,n_fired,share_fired
+R1,inference,23,0.115
+R2,inference,22,0.11
+R3,inference,50,0.25
+R4,inference,46,0.23
+R5,inference,29,0.145
+R6,hard_reject,6,0.03
+R7,hard_reject,0,0.0
+R8,refer,0,0.0
+R9,refer,12,0.06
+R10,refer,20,0.1
+any hard_reject,outcome,6,0.03
+any refer_for_review,outcome,31,0.155

@@ -9,10 +9,10 @@ search and A*) to generate counterfactual explanations: the smallest realistic s
 of attribute changes that would reverse a proposed rejection. The agent never
 rejects automatically; every proposed rejection is referred to a human.
 
-**Status:** Phases 1 to 3 complete (data, code-book, splits, DIKW, PEAS, task
-environment, timing; leak-free pipeline, rules, Naive Bayes, UCS and A* search;
-logistic regression, perceptron and separability test, MLP with gradient check, model
-selection). Phase 4 adds the agent, guardrails and the final evaluation.
+**Status:** Phases 1 to 4 complete: all seven components, the integrated agent with
+guardrails, the offline demonstration, and the final evaluation (5 seeds, bootstrap
+intervals, fairness, protected-attribute ablation, counterfactual realism). Phase 5
+adds the report and presentation material.
 
 ## Setup
 
@@ -42,6 +42,22 @@ Run the test suite:
 .venv/bin/python -m pytest
 ```
 
+Run the demonstration (loads saved weights from `models/`; no training; offline):
+
+```bash
+.venv/bin/python src/credit_assistant/demo.py
+```
+
+```bash
+.venv/bin/python src/credit_assistant/demo.py --case borderline --edit duration=12 credit_amount=2500
+```
+
+```bash
+.venv/bin/python src/credit_assistant/demo.py --interactive
+```
+
+Add `--model no_protected` to use the agent trained without protected attributes.
+
 The raw data are committed in `data/raw/` and verified by SHA-256 on every load,
 so both commands work offline. If `data/raw/german.data` is missing, `run_all.py`
 downloads it once from UCI.
@@ -66,6 +82,11 @@ downloads it once from UCI.
 | `src/credit_assistant/gradcheck.py` | Central-difference gradient checking |
 | `src/credit_assistant/experiments.py` | Grids, validation thresholds and model selection on one split |
 | `src/credit_assistant/plots.py` | Shared figure style (300 dpi) |
+| `src/credit_assistant/agent.py` | Perceive, reason, act loop; `screen(application) -> Decision`; guardrails; audit log |
+| `src/credit_assistant/persistence.py` | Save and load fitted models as JSON |
+| `src/credit_assistant/demo.py` | Offline demonstration from saved weights |
+| `src/credit_assistant/evaluation.py` | Bootstrap, group fairness metrics, counterfactual realism checks |
+| `src/credit_assistant/final_evaluation.py` | Integration and final evaluation (the only code that reads the test set) |
 | `tests/` | pytest unit tests and hand-checked cases |
 | `data/raw/` | `german.data`, `german.doc`, `SHA256SUMS` |
 | `data/processed/splits.json` | Row indices of train/validation/test for seeds 42 to 46 |
@@ -231,3 +252,38 @@ Appendix B.
     used for early stopping, thresholds and selection, so validation costs are
     optimistic; only the test set gives an unbiased estimate. A test asserts that
     scrambling the test rows changes nothing in selection.
+24. **Agent decision logic.** A rejection is proposed when the risk score exceeds the
+    threshold or a hard-reject rule fires; it is always output as REFER-TO-HUMAN.
+    A refer-for-review rule, or a score within +/-0.01 of the threshold (one step of
+    the threshold grid, the resolution at which the threshold was chosen), also refers.
+    Otherwise the agent approves.
+25. **Input validation.** The agent abstains on a missing attribute, a code outside the
+    code-book, a category never seen in training, a non-integer numerical value, or a
+    numerical value outside the training minimum and maximum. This includes age,
+    which is not a model input in the ablation agent but is still checked.
+26. **Which agent.** The selection rule chose logistic regression with all 20
+    attributes. Both variants are saved (`models/agent_model_all_attributes.json`,
+    `models/agent_model_no_protected.json`) and evaluated; `models/agent_model.json`
+    is the all-attributes model. Which one to deploy is a group decision informed by
+    the ablation results.
+27. **Persistence.** Models are stored as JSON (pipeline state, weights, threshold,
+    input ranges and categories, metadata); no pickle. A test checks that a reloaded
+    model gives identical predictions.
+28. **Evaluation definitions.** For cost and error rates, a proposed rejection counts
+    as "predicted bad". In the 5-seed table the "agent" row is the selected model plus
+    the hard-reject rules, re-selected on each seed's validation data (the input
+    guardrail is not applied there); the seed-42 decision file and summary use the
+    full agent, where 4 abstentions are counted as predicted bad. Bootstrap: 1,000
+    resamples of the test rows with seed 42, percentile 95% intervals. Fairness groups:
+    age under 25 versus 25 and over; sex derived from Attribute 9. Foreign-worker
+    status is not reported as a group metric because only 37 of 1,000 applicants are
+    not foreign workers (about 7 per test set).
+29. **Counterfactual plausibility.** Euclidean distance, in the model's transformed
+    feature space, from each counterfactual to the nearest training applicant the
+    model would approve, divided by the median nearest-neighbour distance among those
+    approved training applicants. A ratio near 1 means the counterfactual looks like a
+    typical approved applicant. Every counterfactual is also re-checked independently
+    against all mutability, ladder and range rules.
+30. **Demo applicants.** Chosen from the validation set (not the test set): the
+    lowest-risk approval, the case closest to the threshold with no policy rule firing,
+    and the median-cost proposed rejection with a counterfactual.

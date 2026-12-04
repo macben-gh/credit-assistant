@@ -1,0 +1,22 @@
+{
+  "scorer": "logistic_regression:all_attributes:seed42",
+  "threshold": 0.3,
+  "n_rejected_test": 95,
+  "n_found": 87,
+  "n_cost_differs": 0,
+  "n_found_differs": 0,
+  "nodes_expanded_mean": {
+    "ucs": 240.5157894736842,
+    "astar": 152.53684210526316
+  },
+  "nodes_expanded_median": {
+    "ucs": 40.0,
+    "astar": 9.0
+  },
+  "runtime_ms_mean": {
+    "ucs": 34.72729654736572,
+    "astar": 18.653628621056765
+  },
+  "mean_path_cost_found": 5.149425287356322,
+  "heuristic_r": 0.029312645874202736
+}

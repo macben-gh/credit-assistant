@@ -1,0 +1,9 @@
+variant,attribute,group,n_proposed_rejections,success_rate,mean_cost_found,mean_attributes_changed
+all_attributes,age_group,25_plus,66,0.9696969696969697,4.875,1.734375
+all_attributes,age_group,under_25,26,0.8461538461538461,5.5,2.0
+all_attributes,sex,female,38,0.9473684210526315,4.805555555555555,1.8611111111111112
+all_attributes,sex,male,54,0.9259259259259259,5.2,1.76
+no_protected,age_group,25_plus,100,0.94,5.223404255319149,1.8404255319148937
+no_protected,age_group,under_25,27,0.8518518518518519,6.391304347826087,2.130434782608696
+no_protected,sex,female,47,0.9574468085106383,4.888888888888889,1.9333333333333333
+no_protected,sex,male,80,0.9,5.805555555555555,1.875

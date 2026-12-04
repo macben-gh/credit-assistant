@@ -1,0 +1,11 @@
+variant,model,n_test,expected_cost,expected_cost_ci_low,expected_cost_ci_high,accuracy,accuracy_ci_low,accuracy_ci_high
+all_attributes,naive_bayes,200,0.515,0.38,0.655,0.625,0.554875,0.69
+all_attributes,logistic_regression,200,0.625,0.46,0.810125,0.675,0.605,0.73
+all_attributes,perceptron,200,0.66,0.515,0.8152499999999997,0.54,0.47,0.61
+all_attributes,mlp,200,0.545,0.41,0.68,0.595,0.525,0.665
+all_attributes,agent,200,0.625,0.46,0.810125,0.675,0.605,0.73
+no_protected,naive_bayes,200,0.58,0.425,0.7401249999999999,0.64,0.57,0.7001249999999999
+no_protected,logistic_regression,200,0.62,0.484875,0.79,0.56,0.485,0.625
+no_protected,perceptron,200,0.565,0.44,0.7101249999999999,0.575,0.505,0.6401249999999999
+no_protected,mlp,200,0.55,0.43,0.68,0.57,0.5,0.635
+no_protected,agent,200,0.62,0.484875,0.79,0.56,0.485,0.625
